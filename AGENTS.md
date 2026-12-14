@@ -1,5 +1,8 @@
 # AGENTS.md — table of contents for agents
 
+> **Installing or running trefolio for someone** (they just cloned it, or ask to set it up,
+> run it or try it)? Follow [`INSTALL_WITH_AI.md`](INSTALL_WITH_AI.md) instead of this file.
+
 This file is intentionally short (~100 lines). It is a **map**, not an encyclopedia.
 Its job is to tell an agent where to look next. When in doubt, follow the links.
 

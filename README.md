@@ -88,35 +88,24 @@ Data access is purely through `src/lib/db/` — no ORM, parameterized libSQL que
 
 ## 🚀 Quick start
 
-### Prerequisites
-
-- **Node.js ≥ 22** (`node -v` to check; pin **`22`** in [`.nvmrc`](.nvmrc) / [`.node-version`](.node-version))
-- **npm ≥ 10**
-- A [Turso](https://turso.tech) database (free tier is enough)
-
-### Setup
+You need **Node.js 22** (`node -v`; the repo pins it in [`.nvmrc`](.nvmrc)) and git.
 
 ```bash
-# 1. Clone and install
 git clone https://github.com/kyberis/stocktracker.git
 cd stocktracker
-npm install
-
-# 2. Configure environment
-cp .env.local.example .env.local
-# Fill in STOCKTRACKER_TURSO_DATABASE_URL, STOCKTRACKER_TURSO_AUTH_TOKEN, APP_SESSION_SECRET
-# Everything else is optional for local dev
-
-# 3. Run migrations
-npm run db:migrate
-
-# 4. Start
-npm run dev
+./setup.sh
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Log in with `admin` / `admin` and change the password on first run.
+The wizard asks a few questions (your admin account, demo data, AI, Clara and Will), creates
+the database from zero and starts trefolio at [http://localhost:3010](http://localhost:3010).
+No accounts or keys are needed: it uses a local SQLite file and free Yahoo Finance data.
 
-> 💡 **No Turso account?** Set `STOCKTRACKER_TURSO_DATABASE_URL=file:local.db` to use a local SQLite file with zero setup.
+> 🤖 **Prefer to let an AI do it?** Open this folder in Claude Code, Codex or Cursor and say
+> *"install trefolio"*. [`INSTALL_WITH_AI.md`](INSTALL_WITH_AI.md) tells the agent everything
+> it needs, including how to connect trefolio to it over MCP afterwards.
+
+Step-by-step guide: [trefolio.com/guide](https://trefolio.com/guide/) ·
+Developer guide: [trefolio.com/develop](https://trefolio.com/develop/)
 
 ---
 
