@@ -37,7 +37,7 @@ Some rules hold everywhere: money is stored in euros and converted only for disp
 
 ## Install with the wizard {#install}
 
-You need **Node.js 22** and **git**. Docker is optional: the wizard uses it only if you install Clara or Will and don't have PostgreSQL.
+You need **git** and **Node.js** (22 to run the apps directly; any version from 18 is enough to run the wizard with Docker). **Docker Desktop** is recommended.
 
 ```bash
 git clone https://github.com/kyberis/stocktracker.git
@@ -49,6 +49,7 @@ On Windows, run `node scripts/setup.mjs` instead of `./setup.sh`.
 
 The wizard asks one question at a time and explains each one:
 
+0. **Docker or direct.** With Docker, every app runs in its own container (see [Docker](#docker) below). Directly, the apps run on your computer with Node.js, which is better for changing the code.
 1. **Your administrator account**: name, email and password. The administrator can use every feature with no limits.
 2. **Demo portfolio**: load an example portfolio, or start empty.
 3. **Database**: a local SQLite file (the default, nothing to set up) or a Turso database in the cloud.
@@ -56,7 +57,7 @@ The wizard asks one question at a time and explains each one:
 5. **Market data**: Yahoo Finance works with no key. You can add keys for Alpha Vantage, Financial Modeling Prep and Finnhub now or later.
 6. **Email**: none, or Resend.
 7. **Broker sync**: SnapTrade keys, if you have them.
-8. **Clara?** and then **Will?**: install the finance and notes assistants too. They need PostgreSQL: the wizard can start one with Docker or use a database you give it.
+8. **Clara?** and then **Will?**: install the finance and notes assistants too. They need PostgreSQL: with Docker it comes in its own container; directly, the wizard can start one in Docker or use a database you give it.
 
 Then it does the work for you:
 
@@ -79,10 +80,35 @@ Run `./setup.sh` again at any time to change your answers. It keeps a backup of 
 
 | Command | What it does |
 |---|---|
+| `./setup.sh --docker` / `--native` | Skip the first question: run in Docker, or directly with Node.js |
 | `./setup.sh --no-start` | Configure and create the databases, but don't start the apps |
-| `./setup.sh --reset-db` | Delete the local SQLite database and create an empty one. Your data is lost |
+| `./setup.sh --reset-db` | Direct install only: delete the local SQLite database and create an empty one. Your data is lost |
 | `./setup.sh --yes` | No questions: takes the answers from `SETUP_*` environment variables, for scripts and CI. `./setup.sh --help` lists them |
 | `npm run dev:selfhost` | Start trefolio, Clara and Will together later |
+
+### Docker {#docker}
+
+`docker-compose.yml` at the root defines four services, each built from source on your computer:
+
+| Service | Image | Port | Data |
+|---|---|---|---|
+| `trefolio` | `Dockerfile` | 3010 (open to your network, so a Leaf can reach it) | SQLite in the `trefolio-data` volume |
+| `clara` (profile `clara`) | `docker/clara.Dockerfile`, from `external/etracker` | 127.0.0.1:3001 | PostgreSQL |
+| `will` (profile `will`) | `docker/will.Dockerfile`, from `external/notetaker` | 127.0.0.1:3200 | PostgreSQL |
+| `postgres` (with Clara or Will) | `postgres:16-alpine` | not published | `postgres-data` volume |
+
+The apps run as production builds (`next start`). Each one brings its database schema up to date when it starts, so updating is `git pull && git submodule update && docker compose up -d --build`.
+
+Configuration is the same files as the direct install: `.env.local` for trefolio and `external/*/.env` for Clara and Will, passed to the containers with `env_file`. The wizard writes them with Docker addresses: the apps reach each other by service name (`http://clara:3001`), and an AI server on your computer through `host.docker.internal` (for example `http://host.docker.internal:11434/v1` for Ollama). A `.env` file next to `docker-compose.yml` lists the optional apps in `COMPOSE_PROFILES` and the Clara address your browser uses.
+
+| Command | What it does |
+|---|---|
+| `docker compose up -d` | Start everything |
+| `docker compose down` | Stop (data is kept) |
+| `docker compose logs -f trefolio` | Follow one app's log |
+| `docker compose up -d --build` | Rebuild after changing `.env.local` or the code |
+| `docker compose exec trefolio sh` | Open a shell inside the trefolio container |
+| `docker compose down -v` | Stop and **delete all data** |
 
 **Without the wizard:** copy `.env.local.example` to `.env.local`, fill it in, then run `npm install`, `npm run db:migrate`, `ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=… npm run db:create-admin` and `npm run dev`. Every variable is explained in [`.env.local.example`](https://github.com/kyberis/stocktracker/blob/main/.env.local.example).
 

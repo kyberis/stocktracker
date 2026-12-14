@@ -1,0 +1,21 @@
+# Build context for the trefolio image (Dockerfile at the repo root).
+.git
+node_modules
+.next
+.env*
+!.env.local.example
+data/*.db
+data/*.db-*
+external
+ios
+android
+lilygo-t4s3
+site
+docs/*
+!docs/portfolio_sample_degiro.csv
+mockups
+monitoring
+e2e
+cursor-plugins
+*.png
+!public/**/*.png

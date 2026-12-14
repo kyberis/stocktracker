@@ -1,0 +1,87 @@
+# trefolio with Docker: every app in its own container, data in Docker volumes.
+#
+#   ./setup.sh            choose "Docker" — writes the config, builds and starts everything
+#   docker compose up -d  start again later
+#   docker compose down   stop (your data stays in the volumes)
+#
+# Configuration comes from .env.local (trefolio) and external/*/.env (Clara, Will),
+# written by ./setup.sh. Clara and Will are optional: ./setup.sh lists the ones you
+# chose in COMPOSE_PROFILES, in the .env file next to this one.
+name: trefolio
+
+services:
+  trefolio:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_CLARA_URL: ${NEXT_PUBLIC_CLARA_URL:-}
+    image: trefolio:local
+    restart: unless-stopped
+    env_file: .env.local
+    ports:
+      # Reachable from your network so a trefolio Leaf can connect. Use
+      # "127.0.0.1:3010:3010" to keep it on this computer only.
+      - "3010:3010"
+    volumes:
+      - trefolio-data:/data
+    extra_hosts:
+      # Lets the app reach an AI server on this computer (Ollama, LM Studio).
+      - "host.docker.internal:host-gateway"
+
+  clara:
+    profiles: [clara]
+    build:
+      context: ./external/etracker
+      dockerfile: ../../docker/clara.Dockerfile
+    image: trefolio-clara:local
+    restart: unless-stopped
+    env_file:
+      - path: ./external/etracker/.env
+        required: false
+    ports:
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  will:
+    profiles: [will]
+    build:
+      context: ./external/notetaker
+      dockerfile: ../../docker/will.Dockerfile
+    image: trefolio-will:local
+    restart: unless-stopped
+    env_file:
+      - path: ./external/notetaker/.env
+        required: false
+    ports:
+      - "127.0.0.1:3200:3200"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Database for Clara and Will (trefolio itself uses SQLite in the trefolio-data volume).
+  postgres:
+    profiles: [clara, will]
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: clara
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./dev/selfhost/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d clara"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  trefolio-data:
+  postgres-data:

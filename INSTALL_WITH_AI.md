@@ -35,13 +35,18 @@ Full documentation: https://trefolio.com/develop/ (technical) and https://trefol
 ### 1. Check the computer
 
 ```bash
-node -v        # must start with v22
 git --version
-docker --version   # only needed if they want Clara or Will and have no PostgreSQL
+node -v               # 18+ is enough with Docker; 22 for the direct install
+docker info           # Docker installed and running?
 ```
 
-If Node.js 22 is missing, tell them how to install it (https://nodejs.org, or `nvm install 22`
-since the repo has `.nvmrc`) and wait. Don't continue on another major version.
+**Prefer Docker** when it is installed and running: every app runs in its own container,
+isolated from the rest of their computer, and nothing else gets installed. Use the direct
+install (Node.js 22) when they want to change the code, or have no Docker and don't want it.
+If Docker is installed but not running, ask them to open Docker Desktop.
+
+If Node.js is missing, tell them how to install it (https://nodejs.org, or `nvm install 22`
+since the repo has `.nvmrc`) and wait.
 
 Also check whether a local AI server is already running, so you can offer it:
 
@@ -76,8 +81,12 @@ SETUP_ADMIN_PASSWORD='generated-password' \
 SETUP_ADMIN_NAME='Their name' \
 SETUP_DEMO=1 \
 SETUP_AI_BASE_URL=http://localhost:11434/v1 SETUP_AI_MODEL=qwen3:14b \
-./setup.sh --yes --no-start
+./setup.sh --yes --docker
 ```
+
+`--docker` builds the containers, creates the databases and starts everything (the first build
+takes 5–15 minutes: run it in the background and tell them). For the direct install use
+`--native --no-start` instead, then start it as in step 4.
 
 | Variable | Meaning |
 |---|---|
@@ -91,15 +100,18 @@ SETUP_AI_BASE_URL=http://localhost:11434/v1 SETUP_AI_MODEL=qwen3:14b \
 | `SETUP_RESEND_KEY`, `SETUP_EMAIL_FROM` | Send email through Resend |
 | `SETUP_SNAPTRADE_CLIENT_ID`, `SETUP_SNAPTRADE_CONSUMER_KEY` | Broker sync through SnapTrade |
 | `SETUP_CLARA=1`, `SETUP_WILL=1` | Also install Clara / Will |
-| `SETUP_POSTGRES_URL_CLARA`, `SETUP_POSTGRES_URL_WILL` | Their PostgreSQL URLs. Without them the installer starts PostgreSQL in Docker on port 54329 |
+| `SETUP_POSTGRES_URL_CLARA`, `SETUP_POSTGRES_URL_WILL` | Direct install only: their PostgreSQL URLs. Without them the installer starts PostgreSQL in Docker on port 54329. With `--docker`, PostgreSQL always runs in its own container |
 
-No AI variable means no AI: the tracker works fully, only the AI features are off.
+No AI variable means no AI: the tracker works fully, only the AI features are off. Give a local
+AI server as `localhost`: with Docker the installer rewrites it to `host.docker.internal`.
 
-The installer writes `.env.local` (and `external/*/.env`), installs dependencies, creates the
-databases from zero, creates the admin account and the demo data. It can take a few minutes the
-first time (`npm ci`). If an `.env.local` already exists it is backed up, and its secrets are reused.
+The installer writes `.env.local` (and `external/*/.env`), creates the databases from zero, the
+admin account and the demo data. If an `.env.local` already exists it is backed up, and its
+secrets are reused.
 
 ### 4. Start it and check it works
+
+With Docker it is already running (`docker compose ps` lists the containers). For the direct install:
 
 ```bash
 npm run dev            # trefolio only, port 3010
@@ -119,10 +131,10 @@ The first page load compiles and can take ~30 seconds.
 Tell them, briefly:
 
 - Open http://localhost:3010 and sign in with the email and the password.
-- Their data lives in `data/trefolio.db` on their computer (or in Turso, if chosen).
-- Next time: `npm run dev` (or `npm run dev:selfhost`).
+- Their data lives in a Docker volume (direct install: `data/trefolio.db`), or in Turso if chosen.
+- With Docker: `docker compose up -d` to start, `docker compose down` to stop, `docker compose logs -f` to see what it does. Direct install: `npm run dev` (or `npm run dev:selfhost`).
 - To import a portfolio: *Import* in the app, with the CSV from their broker.
-- To change answers later: run `./setup.sh` again, or edit `.env.local` and restart.
+- To change answers later: run `./setup.sh` again, or edit `.env.local` and restart (Docker: `docker compose up -d --build`).
 
 ## Use trefolio from the person's own AI (MCP)
 
@@ -170,8 +182,8 @@ unified accounts.
 If they have a LilyGO T4-S3 board: `cd lilygo-t4s3 && pio run -e lilygo-t4-s3 --target upload`
 (needs PlatformIO). On first start it opens a Wi-Fi network `trefolio-XXXX`; at
 `http://192.168.4.1` they choose their Wi-Fi and type the server address, which is this computer's
-LAN address (for example `http://192.168.1.20:3010`). For that, start trefolio with
-`npm run dev -- -H 0.0.0.0`. Details: https://trefolio.com/develop/#devices
+LAN address (for example `http://192.168.1.20:3010`). The Docker install already listens on the
+network; for the direct install start trefolio with `npm run dev -- -H 0.0.0.0`. Details: https://trefolio.com/develop/#devices
 
 ## When something fails
 
@@ -180,10 +192,12 @@ LAN address (for example `http://192.168.1.20:3010`). For that, start trefolio w
 | `node: command not found` or wrong version | Install Node.js 22, open a new terminal |
 | `npm ci` fails building native modules | Usually the wrong Node major; check `node -v` |
 | Port 3010 already in use | Another trefolio or app is running; stop it or `npm run dev -- -p 3011` |
+| "Docker is not running" | Open Docker Desktop and wait until it is running, then run the installer again |
+| A container keeps restarting | `docker compose logs <service>` shows why (usually a value in `.env.local` or `external/*/.env`) |
 | Can't sign in | Make sure the email/password are the ones used in setup; `npm run db:create-admin` with `ADMIN_EMAIL` and `ADMIN_PASSWORD` resets them |
 | AI says it is not configured | Check `AI_PROVIDER`, `AI_BASE_URL` and `AI_MODEL` in `.env.local`, and that the local AI server is running |
-| Clara/Will database errors | Is Docker running? `docker compose -f dev/selfhost/docker-compose.yml up -d` |
-| Start over with an empty database | `./setup.sh --reset-db` (deletes the local data) |
+| Clara/Will database errors (direct install) | Is Docker running? `docker compose -f dev/selfhost/docker-compose.yml up -d` |
+| Start over with an empty database | Docker: `docker compose down -v`, then the installer again. Direct: `./setup.sh --reset-db`. Both delete the data |
 
 ## Rules for agents working in this repo
 

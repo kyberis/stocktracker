@@ -8,7 +8,8 @@ This guide takes you from zero to your own trefolio, step by step. You don't nee
 
 | You need | Why | Cost |
 |---|---|---|
-| A computer with **Node.js 22** | To run trefolio | Free — [nodejs.org](https://nodejs.org) (pick the version that starts with 22) |
+| **Docker Desktop** (recommended) | Runs trefolio in its own isolated containers | Free for personal use — [docker.com](https://www.docker.com/products/docker-desktop/) |
+| **Node.js** | Runs the setup wizard (and trefolio itself, if you skip Docker) | Free — [nodejs.org](https://nodejs.org) (pick the version that starts with 22) |
 | A **GitHub** account | To download and keep your own copy of the code | Free — [github.com](https://github.com) |
 | A **Vercel** account | To put trefolio on the internet | Free plan is enough — [vercel.com](https://vercel.com) |
 | A **Turso** account | Your database (where your portfolio is stored) | Free plan is enough — [turso.tech](https://turso.tech) |
@@ -29,13 +30,30 @@ cd stocktracker
 
 (On Windows: `node scripts/setup.mjs`.)
 
-The wizard asks for your administrator email and password, whether you want a demo portfolio, which AI to use (or none), optional market-data keys, whether to send email, and whether to install **Clara** and **Will** too. Then it creates the database from zero, creates your account and starts trefolio. Press Enter to accept the suggested answer to any question.
+The first question is **how to run it**:
 
-Open **http://localhost:3010** and sign in with the email and password you chose. Your data is saved in the file `data/trefolio.db` on your computer. Next time, start it with `npm run dev` (or `npm run dev:selfhost` if you installed Clara and Will).
+- **In Docker (recommended).** trefolio, Clara, Will and their database each run in their own container, isolated from the rest of your computer. Nothing else gets installed, and your data lives in Docker volumes. The first build takes 5–15 minutes.
+- **Directly with Node.js 22.** Faster to start and best if you want to change the code.
+
+Then the wizard asks for your administrator email and password, whether you want a demo portfolio, which AI to use (or none), optional market-data keys, whether to send email, and whether to install **Clara** and **Will** too. It creates the database from zero, creates your account and starts trefolio. Press Enter to accept the suggested answer to any question.
+
+Open **http://localhost:3010** and sign in with the email and password you chose.
+
+| | With Docker | Directly with Node.js |
+|---|---|---|
+| Your data | Docker volume `trefolio_trefolio-data` | File `data/trefolio.db` |
+| Start | `docker compose up -d` | `npm run dev` (`npm run dev:selfhost` with Clara and Will) |
+| Stop | `docker compose down` | Ctrl+C |
+| See what it's doing | `docker compose logs -f` | In the terminal |
+| After changing `.env.local` or updating the code | `docker compose up -d --build` | Restart it |
 
 > **Plans and limits.** Every feature is available to every user, but storage limits depend on the user's plan (for example, the Free plan allows up to 100 holdings and 1 portfolio). Your administrator account has no limits. To raise someone else's, open **Admin** (`/admin`) → **Users** and set their plan to *Pro* or *Wealth*. No payment is involved.
 
+>
+> **Prefer to let an AI do it?** Open the folder in Claude Code, Codex or Cursor and say *"install trefolio"*. The file `INSTALL_WITH_AI.md` tells the agent everything it needs.
+
 > **"command not found: node"?** Node.js isn't installed. Install it from [nodejs.org](https://nodejs.org) and open a new terminal.
+> **"Docker is not running"?** Open Docker Desktop and wait until it says it's running, then run `./setup.sh` again.
 > **The wizard says your Node.js is too old?** Check with `node -v`. It must start with `v22`.
 
 Want to know everything the wizard does, or do it by hand? See the [developer guide](/develop/#install).

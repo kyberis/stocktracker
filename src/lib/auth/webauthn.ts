@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { shouldUseSecureCookies } from "@/lib/auth/secure-cookies";
 
 const CHALLENGE_COOKIE = "trefolio_webauthn_challenge";
 const CHALLENGE_TTL_SECONDS = 300; // 5 minutes
@@ -19,7 +20,7 @@ export function getChallengeCookieConfig(challenge: string) {
     value: challenge,
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: process.env.NODE_ENV === "production",
+    secure: shouldUseSecureCookies(),
     path: "/",
     maxAge: CHALLENGE_TTL_SECONDS,
   };
@@ -35,7 +36,7 @@ export function getExpiredChallengeCookieConfig() {
     value: "",
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: process.env.NODE_ENV === "production",
+    secure: shouldUseSecureCookies(),
     path: "/",
     maxAge: 0,
   };

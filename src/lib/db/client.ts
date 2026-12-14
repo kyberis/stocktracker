@@ -50,7 +50,8 @@ function getClient(): Client {
     });
   } else {
     _isLocal = true;
-    const dataDir = path.join(process.cwd(), "data");
+    // TREFOLIO_DATA_DIR: where the SQLite file lives (the Docker image points it at a volume).
+    const dataDir = process.env.TREFOLIO_DATA_DIR?.trim() || path.join(process.cwd(), "data");
     mkdirSync(dataDir, { recursive: true });
     _client = createClient({
       url: `file:${path.join(dataDir, "trefolio.db")}`,

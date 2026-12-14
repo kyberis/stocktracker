@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import type { UserRole } from "@/lib/db";
 import type { SubscriptionPlan } from "@/lib/types";
 import { parseSubscriptionPlan } from "@/lib/plan-rank";
+import { shouldUseSecureCookies } from "@/lib/auth/secure-cookies";
 
 const SESSION_COOKIE = "trefolio_session";
 /** Cookie name for `trefolio_session` (avoid duplicating in logging / guards). */
@@ -89,7 +90,7 @@ export function getSessionCookieConfig(token: string) {
     value: token,
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: process.env.NODE_ENV === "production",
+    secure: shouldUseSecureCookies(),
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
   };
@@ -101,7 +102,7 @@ export function getExpiredSessionCookieConfig() {
     value: "",
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: process.env.NODE_ENV === "production",
+    secure: shouldUseSecureCookies(),
     path: "/",
     maxAge: 0,
   };

@@ -88,7 +88,7 @@ Data access is purely through `src/lib/db/` — no ORM, parameterized libSQL que
 
 ## 🚀 Quick start
 
-You need **Node.js 22** (`node -v`; the repo pins it in [`.nvmrc`](.nvmrc)) and git.
+You need git, Node.js and, recommended, [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
 ```bash
 git clone https://github.com/kyberis/stocktracker.git
@@ -96,8 +96,10 @@ cd stocktracker
 ./setup.sh
 ```
 
-The wizard asks a few questions (your admin account, demo data, AI, Clara and Will), creates
+The wizard asks whether to run in **Docker** (every app in its own container, isolated) or directly
+with Node.js 22, then a few questions (your admin account, demo data, AI, Clara and Will). It creates
 the database from zero and starts trefolio at [http://localhost:3010](http://localhost:3010).
+With Docker, `docker compose up -d` and `docker compose down` start and stop it later.
 No accounts or keys are needed: it uses a local SQLite file and free Yahoo Finance data.
 
 > 🤖 **Prefer to let an AI do it?** Open this folder in Claude Code, Codex or Cursor and say

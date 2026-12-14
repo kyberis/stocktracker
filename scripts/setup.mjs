@@ -8,9 +8,14 @@
  * database from zero, creates your admin account, optionally installs Clara
  * (finance agent) and Will (notes agent), then starts everything.
  *
+ * Two ways to run it: in Docker (every app in its own container, nothing else
+ * installed on your computer; see docker-compose.yml) or directly with Node.js.
+ *
  * Flags:
  *   --yes        Non-interactive: answers come from SETUP_* env vars (see readAnswersFromEnv)
- *   --reset-db   Delete the local SQLite database and create it again
+ *   --docker     Run in Docker (same as SETUP_DOCKER=1, or choosing Docker in the wizard)
+ *   --native     Run directly with Node.js, without Docker
+ *   --reset-db   Delete the local SQLite database and create it again (direct install only)
  *   --no-start   Configure and install, but do not start the dev servers
  *   --help
  *
@@ -34,6 +39,9 @@ const NPX = IS_WIN ? "npx.cmd" : "npx";
 const PORTS = { trefolio: 3010, clara: 3001, will: 3200 };
 const PG_PORT = 54329;
 const LOCAL_PG = (db) => `postgresql://postgres:postgres@localhost:${PG_PORT}/${db}?schema=public`;
+// Inside Docker the apps reach PostgreSQL and each other by service name (docker-compose.yml).
+const DOCKER_PG = (db) => `postgresql://postgres:postgres@postgres:5432/${db}?schema=public`;
+const DOCKER = "docker";
 
 const c = {
   bold: (s) => `\x1b[1m${s}\x1b[0m`,
@@ -148,8 +156,10 @@ function writeEnvFile(file, title, groups) {
   console.log(c.green(`  ✓ wrote ${path.relative(ROOT, file) || file}`));
 }
 
-function checkNode() {
+function checkNode(docker) {
   const major = Number(process.versions.node.split(".")[0]);
+  // With Docker, Node.js only runs this wizard (no dependencies); the apps run in containers.
+  if (docker && major >= 18) return;
   if (major < 22) {
     console.error(c.red(`trefolio needs Node.js 22 or newer (you have ${process.versions.node}).`));
     console.error("Install it from https://nodejs.org or with nvm: nvm install 22 && nvm use 22");
@@ -165,6 +175,7 @@ function readAnswersFromEnv() {
   return {
     admin: { email: e.SETUP_ADMIN_EMAIL, password: e.SETUP_ADMIN_PASSWORD, name: e.SETUP_ADMIN_NAME || "" },
     demo: e.SETUP_DEMO === "1",
+    docker: chooseDockerFromFlags() ?? e.SETUP_DOCKER === "1",
     db: e.SETUP_TURSO_URL ? { kind: "turso", url: e.SETUP_TURSO_URL, token: e.SETUP_TURSO_TOKEN || "" } : { kind: "sqlite" },
     ai: e.SETUP_AI_BASE_URL
       ? { kind: "custom", baseUrl: e.SETUP_AI_BASE_URL, apiKey: e.SETUP_AI_API_KEY || "", model: e.SETUP_AI_MODEL || "" }
@@ -182,8 +193,32 @@ function readAnswersFromEnv() {
   };
 }
 
-async function askAnswers() {
-  const a = {};
+function chooseDockerFromFlags() {
+  if (args.has("--docker")) return true;
+  if (args.has("--native")) return false;
+  return null;
+}
+
+async function askMode() {
+  const flag = chooseDockerFromFlags();
+  if (flag !== null) return flag;
+  const dockerOk = has(DOCKER);
+  section(
+    "How do you want to run it?",
+    "Docker keeps every app in its own container: nothing else is installed on your computer, and your data\nlives in Docker volumes. Directly with Node.js is faster to start and best if you want to change the code.",
+  );
+  return choose("Run trefolio", [
+    {
+      label: "In Docker",
+      hint: dockerOk ? "recommended: isolated, one command to start and stop" : "Docker not found: install Docker Desktop first",
+      value: true,
+    },
+    { label: "Directly with Node.js 22", hint: "for development", value: false },
+  ], dockerOk ? 0 : 1);
+}
+
+async function askAnswers(docker) {
+  const a = { docker };
 
   section("1. Your admin account", "This is the owner account of your install. Nothing is sent anywhere: it lives in your own database.");
   for (;;) {
@@ -209,7 +244,11 @@ async function askAnswers() {
 
   section("2. Database", "trefolio creates its database from scratch. A local file is the simplest; Turso (libSQL, free tier) is what you want if you will deploy to Vercel.");
   a.db = await choose("Where should trefolio keep its data?", [
-    { label: "Local file (data/trefolio.db)", hint: "recommended to start, no account needed", value: { kind: "sqlite" } },
+    {
+      label: docker ? "Local file (in a Docker volume)" : "Local file (data/trefolio.db)",
+      hint: "recommended to start, no account needed",
+      value: { kind: "sqlite" },
+    },
     { label: "Turso", hint: "hosted libSQL, needed for Vercel", value: { kind: "turso" } },
   ]);
   if (a.db.kind === "turso") {
@@ -277,7 +316,8 @@ async function askAnswers() {
   a.clara = await confirm("Install Clara (finance agent) too?", false);
   a.will = await confirm("Install Will (notes agent) too?", false);
   a.postgres = { kind: "docker" };
-  if (a.clara || a.will) {
+  // With Docker, PostgreSQL comes in its own container (docker-compose.yml).
+  if ((a.clara || a.will) && !docker) {
     const dockerOk = has("docker");
     a.postgres = await choose("Where should Clara/Will keep their data?", [
       {
@@ -297,10 +337,15 @@ async function askAnswers() {
 
 // ─── env builders ───────────────────────────────────────────────────────────
 
-function aiEnv(ai) {
+/** Inside a container, "localhost" is the container itself: reach the host's AI server instead. */
+function hostUrl(url, docker) {
+  return docker ? url.replace(/\/\/(localhost|127\.0\.0\.1)(?=[:/]|$)/, "//host.docker.internal") : url;
+}
+
+function aiEnv(ai, docker) {
   if (ai.kind === "gateway") return { AI_GATEWAY_API_KEY: ai.key };
   if (ai.kind === "custom") {
-    return { AI_PROVIDER: "openai-compatible", AI_BASE_URL: ai.baseUrl, AI_API_KEY: ai.apiKey, AI_MODEL: ai.model };
+    return { AI_PROVIDER: "openai-compatible", AI_BASE_URL: hostUrl(ai.baseUrl, docker), AI_API_KEY: ai.apiKey, AI_MODEL: ai.model };
   }
   return {};
 }
@@ -317,7 +362,7 @@ function trefolioEnv(a, previous) {
     ["Database", a.db.kind === "turso"
       ? { TREFOLIO_TURSO_DATABASE_URL: a.db.url, TREFOLIO_TURSO_AUTH_TOKEN: a.db.token, STOCKTRACKER_USE_REMOTE_DB_IN_DEV: "true" }
       : {}],
-    ["AI", aiEnv(a.ai)],
+    ["AI", aiEnv(a.ai, a.docker)],
     ["Market data (Yahoo Finance is the free default; these are optional)", {
       STOCKTRACKER_ALPHAVANTAGE_API_KEY: a.market.alphaVantage,
       FMP_API_KEY: a.market.fmp,
@@ -328,8 +373,11 @@ function trefolioEnv(a, previous) {
       : { WEEKLY_DIGEST_EMAIL_DISABLED: "true", MARKET_DIGEST_EMAIL_BROADCAST_DISABLED: "true" }],
     ["Broker API (SnapTrade)", { SNAPTRADE_CLIENT_ID: a.snaptrade.clientId, SNAPTRADE_CONSUMER_KEY: a.snaptrade.consumerKey }],
     ["Sister apps", {
-      CLARA_BASE_URL: a.clara ? `http://localhost:${PORTS.clara}` : "",
-      WILL_BASE_URL: a.will ? `http://localhost:${PORTS.will}` : "",
+      // Server-to-server address (inside Docker: the service name).
+      CLARA_BASE_URL: a.clara ? `http://${a.docker ? "clara" : "localhost"}:${PORTS.clara}` : "",
+      WILL_BASE_URL: a.will ? `http://${a.docker ? "will" : "localhost"}:${PORTS.will}` : "",
+      // Address your browser opens for Clara.
+      NEXT_PUBLIC_CLARA_URL: a.clara ? `http://localhost:${PORTS.clara}` : "",
     }],
   ];
 }
@@ -344,7 +392,7 @@ function agentEnv(a, app, dbUrl, previous) {
       // Links back to this trefolio (never the old hosted trefolio.com).
       ...(app === "clara" ? { TREFOLIO_PUBLIC_URL: `http://localhost:${PORTS.trefolio}` } : {}),
     }],
-    ["AI", aiEnv(a.ai)],
+    ["AI", aiEnv(a.ai, a.docker)],
     ["Email", a.email.kind === "resend" ? { RESEND_API_KEY: a.email.key, RESEND_FROM_ADDRESS: a.email.from } : {}],
   ];
 }
@@ -404,6 +452,80 @@ function setupAgent(a, app) {
   return dir;
 }
 
+// ─── Docker ─────────────────────────────────────────────────────────────────
+
+function compose(argv, opts = {}) {
+  return run(DOCKER, ["compose", ...argv], opts);
+}
+
+function requireDocker() {
+  const ok = has(DOCKER) && spawnSync(DOCKER, ["info"], { stdio: "ignore" }).status === 0;
+  if (!ok) {
+    console.error(c.red("Docker is not running. Install Docker Desktop (https://www.docker.com/products/docker-desktop/), start it,"));
+    console.error(c.red("and run ./setup.sh again — or choose the direct install with ./setup.sh --native."));
+    process.exit(1);
+  }
+}
+
+/** Writes the configuration and installs everything into Docker containers. */
+function setupDocker(a) {
+  requireDocker();
+  const envLocal = path.join(ROOT, ".env.local");
+  section("Configuring trefolio");
+  writeEnvFile(envLocal, "trefolio configuration", trefolioEnv(a, envFromFile(envLocal)));
+
+  const profiles = [a.clara && "clara", a.will && "will"].filter(Boolean);
+  // .env next to docker-compose.yml: which optional apps to run, and build-time settings.
+  writeEnvFile(path.join(ROOT, ".env"), "Docker Compose settings for trefolio", [
+    ["Optional apps to run (clara, will)", { COMPOSE_PROFILES: profiles.join(",") }],
+    ["Address your browser opens for Clara", { NEXT_PUBLIC_CLARA_URL: a.clara ? `http://localhost:${PORTS.clara}` : "" }],
+  ]);
+
+  for (const app of ["clara", "will"]) {
+    if (!a[app]) continue;
+    const dir = ensureSisterRepo(app);
+    const envFile = path.join(dir, ".env");
+    writeEnvFile(envFile, `${app === "clara" ? "Clara" : "Will"} configuration`, agentEnv(a, app, DOCKER_PG(app), envFromFile(envFile)));
+  }
+
+  section("Building the containers", "The first build downloads and compiles everything: 5–15 minutes. Later starts take seconds.");
+  compose(["build"]);
+
+  console.log(c.bold("\nCreating the database…"));
+  // Secrets go through the environment (-e NAME without a value), not the command line.
+  const admin = { ADMIN_EMAIL: a.admin.email, ADMIN_PASSWORD: a.admin.password, ADMIN_NAME: a.admin.name || "", SEED_DEMO: a.demo ? "1" : "0" };
+  compose(
+    ["run", "--rm", "--no-deps", ...Object.keys(admin).flatMap((k) => ["-e", k]), "trefolio", "sh", "-c", "npm run db:migrate && npm run db:create-admin"],
+    { env: admin },
+  );
+  const seed = { SEED_EMAIL: a.admin.email, SEED_PASSWORD: a.admin.password, SEED_NAME: a.admin.name || "", SEED_ADMIN: "1" };
+  for (const app of profiles) {
+    const schema = app === "clara" ? "npx prisma migrate deploy" : "npx prisma db push";
+    compose(["run", "--rm", ...Object.keys(seed).flatMap((k) => ["-e", k]), app, "sh", "-c", `${schema} && npm run db:seed-user`], { env: seed });
+  }
+}
+
+async function startDocker(a) {
+  console.log(c.bold(c.green("\nStarting…")));
+  compose(["up", "-d"]);
+  process.stdout.write("Waiting for trefolio to answer");
+  const url = `http://localhost:${PORTS.trefolio}/login`;
+  for (let i = 0; i < 90; i++) {
+    try {
+      const res = await fetch(url);
+      if (res.status < 500) {
+        console.log(c.green(" ✓"));
+        return;
+      }
+    } catch {
+      // not up yet
+    }
+    process.stdout.write(".");
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  console.log(c.yellow("\n  trefolio did not answer yet. See what it is doing with: docker compose logs -f trefolio"));
+}
+
 function startAll(a) {
   const names = ["trefolio"];
   const cmds = ["npm run dev"];
@@ -430,6 +552,11 @@ function printSummary(a) {
   console.log(`  trefolio  → ${c.cyan(`http://localhost:${PORTS.trefolio}`)}   sign in with ${a.admin.email}`);
   if (a.clara) console.log(`  Clara     → ${c.cyan(`http://localhost:${PORTS.clara}`)}   same email and password`);
   if (a.will) console.log(`  Will      → ${c.cyan(`http://localhost:${PORTS.will}`)}   same email and password`);
+  if (a.docker) {
+    console.log(c.dim("\n  Running in Docker. Stop: docker compose down · Start again: docker compose up -d"));
+    console.log(c.dim("  Logs: docker compose logs -f · Your data stays in Docker volumes (docker compose down -v deletes it)."));
+    console.log(c.dim("  After editing .env.local or pulling new code: docker compose up -d --build"));
+  }
   console.log(c.dim("\n  Settings live in .env.local (and external/*/.env). Re-run ./setup.sh any time."));
   console.log(c.dim("  Full documentation: https://trefolio.com/develop/"));
 }
@@ -437,12 +564,18 @@ function printSummary(a) {
 // ─── main ───────────────────────────────────────────────────────────────────
 
 async function main() {
-  checkNode();
   console.log(c.bold("\ntrefolio setup"));
   console.log(c.dim("Open-source portfolio tracker. This wizard configures a local install; nothing leaves your computer\nexcept calls to the providers you choose."));
 
   const envLocal = path.join(ROOT, ".env.local");
 
+  const docker = NON_INTERACTIVE ? (chooseDockerFromFlags() ?? process.env.SETUP_DOCKER === "1") : await askMode();
+  checkNode(docker);
+
+  if (args.has("--reset-db") && docker) {
+    console.error(c.red("--reset-db is for the direct install. With Docker: docker compose down -v (deletes all data), then ./setup.sh."));
+    process.exit(1);
+  }
   if (args.has("--reset-db")) {
     for (const f of ["trefolio.db", "trefolio.db-shm", "trefolio.db-wal"]) rmSync(path.join(ROOT, "data", f), { force: true });
     console.log(c.green("✓ local database deleted"));
@@ -454,11 +587,18 @@ async function main() {
     }
   }
 
-  const a = NON_INTERACTIVE ? readAnswersFromEnv() : await askAnswers();
+  const a = NON_INTERACTIVE ? { ...readAnswersFromEnv(), docker } : await askAnswers(docker);
   if (rl) rl.close();
   if (!a.admin.email || !a.admin.password) {
     console.error(c.red("An admin email and password are required (SETUP_ADMIN_EMAIL / SETUP_ADMIN_PASSWORD with --yes)."));
     process.exit(1);
+  }
+
+  if (a.docker) {
+    setupDocker(a);
+    if (!args.has("--no-start")) await startDocker(a);
+    printSummary(a);
+    return;
   }
 
   section("Configuring trefolio");

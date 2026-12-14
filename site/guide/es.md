@@ -8,7 +8,8 @@ Esta guía te lleva de cero a tu propio trefolio, paso a paso. No hace falta ser
 
 | Necesitas | Para qué | Coste |
 |---|---|---|
-| Un ordenador con **Node.js 22** | Para ejecutar trefolio | Gratis — [nodejs.org](https://nodejs.org) (elige la versión que empieza por 22) |
+| **Docker Desktop** (recomendado) | Ejecuta trefolio en sus propios contenedores, aislado | Gratis para uso personal — [docker.com](https://www.docker.com/products/docker-desktop/) |
+| **Node.js** | Ejecuta el asistente de instalación (y trefolio, si no usas Docker) | Gratis — [nodejs.org](https://nodejs.org) (elige la versión que empieza por 22) |
 | Una cuenta de **GitHub** | Para descargar el código y tener tu propia copia | Gratis — [github.com](https://github.com) |
 | Una cuenta de **Vercel** | Para publicar trefolio en internet | El plan gratuito alcanza — [vercel.com](https://vercel.com) |
 | Una cuenta de **Turso** | Tu base de datos (donde se guarda tu cartera) | El plan gratuito alcanza — [turso.tech](https://turso.tech) |
@@ -29,13 +30,30 @@ cd stocktracker
 
 (En Windows: `node scripts/setup.mjs`.)
 
-El asistente te pide el email y la contraseña del administrador, si quieres una cartera de ejemplo, qué IA usar (o ninguna), claves opcionales de datos de mercado, si quieres enviar emails y si quieres instalar también **Clara** y **Will**. Después crea la base de datos desde cero, crea tu cuenta y arranca trefolio. Pulsa Enter para aceptar la respuesta sugerida en cualquier pregunta.
+La primera pregunta es **cómo ejecutarlo**:
 
-Abre **http://localhost:3010** e inicia sesión con el email y la contraseña que elegiste. Tus datos se guardan en el archivo `data/trefolio.db` de tu ordenador. La próxima vez, arráncalo con `npm run dev` (o `npm run dev:selfhost` si instalaste Clara y Will).
+- **En Docker (recomendado).** trefolio, Clara, Will y su base de datos corren cada uno en su propio contenedor, aislados del resto de tu ordenador. No se instala nada más y tus datos quedan en volúmenes de Docker. La primera construcción tarda entre 5 y 15 minutos.
+- **Directamente con Node.js 22.** Arranca más rápido y es lo mejor si quieres modificar el código.
+
+Después el asistente te pide el email y la contraseña del administrador, si quieres una cartera de ejemplo, qué IA usar (o ninguna), claves opcionales de datos de mercado, si quieres enviar emails y si quieres instalar también **Clara** y **Will**. Crea la base de datos desde cero, crea tu cuenta y arranca trefolio. Pulsa Enter para aceptar la respuesta sugerida en cualquier pregunta.
+
+Abre **http://localhost:3010** e inicia sesión con el email y la contraseña que elegiste.
+
+| | Con Docker | Directamente con Node.js |
+|---|---|---|
+| Tus datos | Volumen de Docker `trefolio_trefolio-data` | Archivo `data/trefolio.db` |
+| Arrancar | `docker compose up -d` | `npm run dev` (`npm run dev:selfhost` con Clara y Will) |
+| Parar | `docker compose down` | Ctrl+C |
+| Ver qué está haciendo | `docker compose logs -f` | En la terminal |
+| Tras cambiar `.env.local` o actualizar el código | `docker compose up -d --build` | Reinícialo |
 
 > **Planes y límites.** Todas las funciones están disponibles para todos los usuarios, pero los límites de almacenamiento dependen del plan de cada uno (por ejemplo, el plan Free permite hasta 100 posiciones y 1 cartera). Tu cuenta de administrador no tiene límites. Para subir los de otra persona, abre **Admin** (`/admin`) → **Users** y pon su plan en *Pro* o *Wealth*. No hay ningún pago.
 
+>
+> **¿Prefieres que lo haga una IA?** Abre la carpeta en Claude Code, Codex o Cursor y pide *"instala trefolio"*. El archivo `INSTALL_WITH_AI.md` le explica al agente todo lo que necesita.
+
 > **¿"command not found: node"?** Node.js no está instalado. Instálalo desde [nodejs.org](https://nodejs.org) y abre una terminal nueva.
+> **¿"Docker is not running"?** Abre Docker Desktop, espera a que diga que está funcionando y vuelve a ejecutar `./setup.sh`.
 > **¿El asistente dice que tu Node.js es antiguo?** Mira tu versión con `node -v`. Tiene que empezar por `v22`.
 
 ¿Quieres saber todo lo que hace el asistente, o hacerlo a mano? Mira la [guía para desarrolladores](/es/develop/#install).

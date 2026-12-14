@@ -37,7 +37,7 @@ Algunas reglas valen en todo el código: el dinero se guarda en euros y solo se 
 
 ## Instalar con el asistente {#install}
 
-Necesitas **Node.js 22** y **git**. Docker es opcional: el asistente solo lo usa si instalas Clara o Will y no tienes PostgreSQL.
+Necesitas **git** y **Node.js** (22 para ejecutar las apps directamente; con Docker basta cualquier versión desde la 18 para el asistente). Se recomienda **Docker Desktop**.
 
 ```bash
 git clone https://github.com/kyberis/stocktracker.git
@@ -49,6 +49,7 @@ En Windows, ejecuta `node scripts/setup.mjs` en lugar de `./setup.sh`.
 
 El asistente hace una pregunta cada vez y explica cada una:
 
+0. **Docker o directo.** Con Docker, cada app corre en su propio contenedor (mira [Docker](#docker) más abajo). Directo, las apps corren en tu ordenador con Node.js, que es mejor para modificar el código.
 1. **Tu cuenta de administrador**: nombre, email y contraseña. El administrador puede usar todas las funciones sin límites.
 2. **Cartera de ejemplo**: cargar una cartera de demostración o empezar vacío.
 3. **Base de datos**: un fichero SQLite local (por defecto, no hay que configurar nada) o una base de datos Turso en la nube.
@@ -56,7 +57,7 @@ El asistente hace una pregunta cada vez y explica cada una:
 5. **Datos de mercado**: Yahoo Finance funciona sin clave. Puedes añadir claves de Alpha Vantage, Financial Modeling Prep y Finnhub ahora o más tarde.
 6. **Email**: sin email o con Resend.
 7. **Sincronización con brokers**: claves de SnapTrade, si las tienes.
-8. **¿Clara?** y después **¿Will?**: instalar también los asistentes de finanzas y de notas. Necesitan PostgreSQL: el asistente puede arrancar uno con Docker o usar una base de datos que le indiques.
+8. **¿Clara?** y después **¿Will?**: instalar también los asistentes de finanzas y de notas. Necesitan PostgreSQL: con Docker viene en su propio contenedor; en la instalación directa, el asistente puede arrancar uno con Docker o usar una base de datos que le indiques.
 
 Después hace el trabajo por ti:
 
@@ -79,10 +80,35 @@ Puedes volver a ejecutar `./setup.sh` cuando quieras para cambiar las respuestas
 
 | Comando | Qué hace |
 |---|---|
+| `./setup.sh --docker` / `--native` | Se salta la primera pregunta: en Docker, o directamente con Node.js |
 | `./setup.sh --no-start` | Configura y crea las bases de datos, pero no arranca las apps |
-| `./setup.sh --reset-db` | Borra la base de datos SQLite local y crea una vacía. Se pierden tus datos |
+| `./setup.sh --reset-db` | Solo instalación directa: borra la base de datos SQLite local y crea una vacía. Se pierden tus datos |
 | `./setup.sh --yes` | Sin preguntas: toma las respuestas de variables de entorno `SETUP_*`, para scripts y CI. `./setup.sh --help` las lista |
 | `npm run dev:selfhost` | Arranca trefolio, Clara y Will juntos más adelante |
+
+### Docker {#docker}
+
+`docker-compose.yml`, en la raíz, define cuatro servicios que se construyen desde el código en tu ordenador:
+
+| Servicio | Imagen | Puerto | Datos |
+|---|---|---|---|
+| `trefolio` | `Dockerfile` | 3010 (abierto a tu red, para que llegue un Leaf) | SQLite en el volumen `trefolio-data` |
+| `clara` (perfil `clara`) | `docker/clara.Dockerfile`, desde `external/etracker` | 127.0.0.1:3001 | PostgreSQL |
+| `will` (perfil `will`) | `docker/will.Dockerfile`, desde `external/notetaker` | 127.0.0.1:3200 | PostgreSQL |
+| `postgres` (con Clara o Will) | `postgres:16-alpine` | no publicado | volumen `postgres-data` |
+
+Las apps corren como builds de producción (`next start`). Cada una pone al día el esquema de su base de datos al arrancar, así que actualizar es `git pull && git submodule update && docker compose up -d --build`.
+
+La configuración son los mismos ficheros que en la instalación directa: `.env.local` para trefolio y `external/*/.env` para Clara y Will, que llegan a los contenedores con `env_file`. El asistente los escribe con direcciones de Docker: las apps se hablan por nombre de servicio (`http://clara:3001`) y llegan a un servidor de IA de tu ordenador por `host.docker.internal` (por ejemplo `http://host.docker.internal:11434/v1` para Ollama). Un fichero `.env` junto a `docker-compose.yml` indica las apps opcionales en `COMPOSE_PROFILES` y la dirección de Clara que abre tu navegador.
+
+| Comando | Qué hace |
+|---|---|
+| `docker compose up -d` | Arranca todo |
+| `docker compose down` | Para (los datos se conservan) |
+| `docker compose logs -f trefolio` | Sigue el log de una app |
+| `docker compose up -d --build` | Reconstruye tras cambiar `.env.local` o el código |
+| `docker compose exec trefolio sh` | Abre una terminal dentro del contenedor de trefolio |
+| `docker compose down -v` | Para y **borra todos los datos** |
 
 **Sin el asistente:** copia `.env.local.example` a `.env.local`, rellénalo y ejecuta `npm install`, `npm run db:migrate`, `ADMIN_EMAIL=tu@ejemplo.com ADMIN_PASSWORD=… npm run db:create-admin` y `npm run dev`. Todas las variables están explicadas en [`.env.local.example`](https://github.com/kyberis/stocktracker/blob/main/.env.local.example).
 
