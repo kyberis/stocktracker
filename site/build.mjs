@@ -137,7 +137,7 @@ ${body}
 </main>
 <footer class="footer wrap">
   <span>© 2026 ${t("footer.license")} · ${t("footer.made")}</span>
-  <span class="footer-links"><a href="${MAIN_REPO}">GitHub</a><a href="${blogIndexPath(BLOG_UI[l] && blog.some((p) => p.lang === l) ? l : "en")}">Blog</a><a href="${pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "guide")}">${t("nav.guide")}</a><a href="${pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "develop")}">${t("nav.develop")}</a><a href="${pagePath(l, "donate")}">${t("nav.donate")}</a></span>
+  <span class="footer-links"><a href="${aboutPath(ABOUT_LOCALES.includes(l) ? l : "en")}">${t("nav.about")}</a><a href="${MAIN_REPO}">GitHub</a><a href="${blogIndexPath(BLOG_UI[l] && blog.some((p) => p.lang === l) ? l : "en")}">Blog</a><a href="${pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "guide")}">${t("nav.guide")}</a><a href="${pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "develop")}">${t("nav.develop")}</a><a href="${pagePath(l, "donate")}">${t("nav.donate")}</a></span>
 </footer>
 </body>
 </html>
@@ -380,6 +380,19 @@ function guidePage(l, folder = "guide") {
 </div>`;
 }
 
+// /about: the founder's story (EN, ES). Same URL as the old app page, no trailing slash.
+const ABOUT_LOCALES = ["en", "es"];
+const aboutPath = (l) => (l === "en" ? "/about" : `/${l}/about`);
+function aboutPage(l) {
+  const html = marked.parse(readFileSync(join(ROOT, "about", `${l}.md`), "utf8"), { gfm: true });
+  return `
+<div class="wrap about">
+  <article class="guide prose">
+    ${html}
+  </article>
+</div>`;
+}
+
 function notFound() {
   const t = tr("en");
   return `
@@ -571,6 +584,31 @@ for (const p of blog) {
     }),
   );
   urls.push(blogPostPath(p));
+}
+for (const l of ABOUT_LOCALES) {
+  const t = tr(l);
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    name: t("about.title"),
+    url: `${SITE_URL}${aboutPath(l)}`,
+    inLanguage: l,
+    mainEntity: { "@type": "Person", name: "Marcos C. Suarez", jobTitle: "Founder", worksFor: { "@type": "Organization", name: "trefolio", url: SITE_URL } },
+  };
+  write(
+    `${aboutPath(l)}.html`,
+    layout({
+      l,
+      page: "",
+      title: `${t("about.title")} — trefolio`,
+      description: t("about.description"),
+      body: aboutPage(l),
+      canonical: aboutPath(l),
+      hreflangs: [...ABOUT_LOCALES.map((x) => ({ lang: x, path: aboutPath(x) })), { lang: "x-default", path: aboutPath("en") }],
+      extraHead: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`,
+    }),
+  );
+  urls.push(aboutPath(l));
 }
 write("404.html", layout({ l: "en", page: "", title: "trefolio", description: messages.en["meta.description"], body: notFound() }));
 write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);

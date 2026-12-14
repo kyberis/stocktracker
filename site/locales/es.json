@@ -138,5 +138,8 @@
   "nav.develop": "Desarrolladores",
   "develop.title": "Guía para desarrolladores",
   "develop.description": "Cómo está hecho y cómo se configura trefolio: instalación con un comando, tus propios modelos de IA, proveedores de datos, servidores MCP, feature flags, tests A/B, analítica y firmware en C++ para los dispositivos.",
-  "develop.onlyIn": "La guía para desarrolladores está en inglés y español."
+  "develop.onlyIn": "La guía para desarrolladores está en inglés y español.",
+  "nav.about": "Sobre mí",
+  "about.title": "Sobre trefolio",
+  "about.description": "Conoce a la persona detrás de trefolio: un ingeniero de sistemas e inversor que construyó el seguimiento de cartera que siempre quiso, ahora libre y gratuito."
 }

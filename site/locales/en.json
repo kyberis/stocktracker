@@ -138,5 +138,8 @@
   "nav.develop": "Developers",
   "develop.title": "Developer guide",
   "develop.description": "How trefolio is built and configured: one-command install, your own AI models, data providers, MCP servers, feature flags, A/B tests, analytics and C++ firmware for the desk devices.",
-  "develop.onlyIn": "The developer guide is available in English and Spanish."
+  "develop.onlyIn": "The developer guide is available in English and Spanish.",
+  "nav.about": "About",
+  "about.title": "About",
+  "about.description": "Meet the person behind trefolio: a systems engineer and investor who built the portfolio tracker he always wanted, now free and open source."
 }

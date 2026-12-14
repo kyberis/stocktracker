@@ -17,7 +17,7 @@
       "permanent": true
     },
     {
-      "source": "/:page(about|chat|chats|contact|delete-account|demo|landing|login|membership-grant|onboarding|p|pending-approval|preview|privacy|releasenotes|signup|snaptrade|studio|survey|terms|trial|unsubscribe|verify-email|admin|aid|analisis|billing|change-password|classic|crypto|daily-digests|developer|economic-indicators|explore|home-v2|import|market-insights|network|news|office|portfolio|profile|real-estate|recommendations|screener|screening|stock|tools|u|widget|dashboard|pricing|settings)/:rest*",
+      "source": "/:page(chat|chats|contact|delete-account|demo|landing|login|membership-grant|onboarding|p|pending-approval|preview|privacy|releasenotes|signup|snaptrade|studio|survey|terms|trial|unsubscribe|verify-email|admin|aid|analisis|billing|change-password|classic|crypto|daily-digests|developer|economic-indicators|explore|home-v2|import|market-insights|network|news|office|portfolio|profile|real-estate|recommendations|screener|screening|stock|tools|u|widget|dashboard|pricing|settings)/:rest*",
       "destination": "/",
       "permanent": true
     }

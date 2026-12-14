@@ -138,5 +138,8 @@
   "nav.develop": "Développeurs",
   "develop.title": "Guide du développeur",
   "develop.description": "Comment trefolio est construit et configuré : installation en une commande, vos propres modèles d'IA, fournisseurs de données, serveurs MCP, feature flags, tests A/B, analytique et firmware C++ pour les appareils.",
-  "develop.onlyIn": "Le guide du développeur est disponible en anglais et en espagnol."
+  "develop.onlyIn": "Le guide du développeur est disponible en anglais et en espagnol.",
+  "nav.about": "À propos",
+  "about.title": "À propos de trefolio",
+  "about.description": "Découvrez la personne derrière trefolio : un ingénieur système et investisseur qui a créé le suivi de portefeuille qu'il a toujours voulu, désormais libre et gratuit."
 }
