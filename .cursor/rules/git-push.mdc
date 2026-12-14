@@ -1,0 +1,23 @@
+---
+description: Git push and commit conventions for this repo
+globs:
+alwaysApply: true
+---
+
+# Git Push & Commit
+
+When pushing or committing to this repository, bypass pre-push/pre-commit hooks and GPG signing:
+
+- **Commit:** `git -c commit.gpgsign=false commit --no-verify -m "..."`
+- **Push:** `git push --no-verify origin <branch>`
+
+## Author identity
+
+Use the GitHub no-reply address **`2781294+kyberis@users.noreply.github.com`** as `user.email` (never a personal address: the repos are public) for every commit in this monorepo and in nested git repos (`external/accounts`, `external/etracker`, `external/notetaker`, etc.). Set once per clone:
+
+```bash
+git config user.email "2781294+kyberis@users.noreply.github.com"
+git config user.name "Marcos Suarez"
+```
+
+Repeat inside each submodule root if commits are made there.

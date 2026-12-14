@@ -1,0 +1,25 @@
+{
+  "coins": [
+    {
+      "id": "btc",
+      "label": "Bitcoin (BTC)",
+      "priceId": "bitcoin",
+      "decimals": 8,
+      "address": "bc1qxgn962xn2lmpuj7fva3p2xch076xceg3zkeaqg"
+    },
+    {
+      "id": "eth",
+      "label": "Ethereum (ETH)",
+      "priceId": "ethereum",
+      "decimals": 6,
+      "address": "0xb3992DC41E971311C504800c648b6ECF20C2aD8A"
+    },
+    {
+      "id": "sol",
+      "label": "Solana (SOL)",
+      "priceId": "solana",
+      "decimals": 4,
+      "address": "4xwvG5AGm1EESzfjMLPbgA5cdPrvi6KgWZX7p2Rp65Nu"
+    }
+  ]
+}

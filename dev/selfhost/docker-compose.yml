@@ -1,0 +1,24 @@
+# PostgreSQL for self-hosted Clara and Will (started by ./setup.sh).
+# trefolio itself does not need it: it uses SQLite (data/trefolio.db) or Turso.
+# Port 54329 avoids clashing with a PostgreSQL you may already run on 5432.
+name: trefolio-selfhost
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: clara
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d clara"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  pgdata:

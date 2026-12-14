@@ -1,0 +1,18 @@
+{
+  "name": "trefolio-site",
+  "private": true,
+  "description": "Static open-source landing and setup guide served at trefolio.com. Independent from the Next.js app at the repo root.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "sync:donate": "node scripts/sync-donate.mjs",
+    "check": "node build.mjs --check"
+  },
+  "dependencies": {
+    "marked": "^18.4.1",
+    "qrcode-generator": "^2.0.4"
+  }
+}

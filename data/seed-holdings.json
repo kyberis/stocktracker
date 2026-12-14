@@ -1,0 +1,287 @@
+[
+  {
+    "name": "Adobe Inc",
+    "ticker": "ADBE",
+    "isin": "US00724F1012",
+    "shares": 5,
+    "purchasePrice": 215.27,
+    "displayCurrency": "USD",
+    "exchange": "NDQ",
+    "valueInEUR": 975.0,
+    "assetType": "stock",
+    "tags": [
+      "Long-term",
+      "Core"
+    ]
+  },
+  {
+    "name": "ADR on Novo Nordisk A/S",
+    "ticker": "NVO",
+    "isin": "US6701002056",
+    "shares": 12,
+    "purchasePrice": 30.15,
+    "displayCurrency": "USD",
+    "exchange": "NSY",
+    "valueInEUR": 328.0,
+    "assetType": "stock",
+    "tags": [
+      "Long-term",
+      "Healthcare"
+    ]
+  },
+  {
+    "name": "ADR on Taiwan Semiconductor",
+    "ticker": "TSM",
+    "isin": "US8740391003",
+    "shares": 8,
+    "purchasePrice": 185.92,
+    "displayCurrency": "USD",
+    "exchange": "NDQ",
+    "valueInEUR": 1282.0
+  },
+  {
+    "name": "Alphabet Inc Class A",
+    "ticker": "GOOGL",
+    "isin": "US02079K3059",
+    "shares": 10,
+    "purchasePrice": 144.13,
+    "displayCurrency": "USD",
+    "exchange": "NDQ",
+    "valueInEUR": 1256.47
+  },
+  {
+    "name": "Amazon.com Inc",
+    "ticker": "AMZN",
+    "isin": "US0231351067",
+    "shares": 10,
+    "purchasePrice": 179.55,
+    "displayCurrency": "USD",
+    "exchange": "NDQ",
+    "valueInEUR": 1472.73
+  },
+  {
+    "name": "Berkshire Hathaway Inc Class B",
+    "ticker": "BRK-B",
+    "isin": "US0846707026",
+    "shares": 3,
+    "purchasePrice": 419.04,
+    "displayCurrency": "USD",
+    "exchange": "NSY",
+    "valueInEUR": 1014.0
+  },
+  {
+    "name": "Chevron Corp",
+    "ticker": "CVX",
+    "isin": "US1667641005",
+    "shares": 8,
+    "purchasePrice": 151.53,
+    "displayCurrency": "USD",
+    "exchange": "NSY",
+    "valueInEUR": 1031.2
+  },
+  {
+    "name": "Constellation Software Inc",
+    "ticker": "W9C",
+    "isin": "CA21037X1006",
+    "shares": 1,
+    "purchasePrice": 1293.51,
+    "displayCurrency": "EUR",
+    "exchange": "TGD",
+    "valueInEUR": 1400.0
+  },
+  {
+    "name": "Essential Utilities Inc",
+    "ticker": "WTRG",
+    "isin": "US29670G1022",
+    "shares": 20,
+    "purchasePrice": 31.0,
+    "displayCurrency": "USD",
+    "exchange": "NSY",
+    "valueInEUR": 554.78
+  },
+  {
+    "name": "Industria de Diseño Textil SA",
+    "ticker": "ITX.MC",
+    "isin": "ES0148396007",
+    "shares": 30,
+    "purchasePrice": 36.26,
+    "displayCurrency": "EUR",
+    "exchange": "MAD",
+    "valueInEUR": 1155.0
+  },
+  {
+    "name": "Kraft Heinz Co",
+    "ticker": "KHC",
+    "isin": "US5007541064",
+    "shares": 25,
+    "purchasePrice": 20.6,
+    "displayCurrency": "USD",
+    "exchange": "NDQ",
+    "valueInEUR": 423.0
+  },
+  {
+    "name": "Main Street Capital Corp",
+    "ticker": "MAIN",
+    "isin": "US56035L1044",
+    "shares": 15,
+    "purchasePrice": 41.53,
+    "displayCurrency": "USD",
+    "exchange": "NSY",
+    "valueInEUR": 585.0
+  },
+  {
+    "name": "Nagarro SE",
+    "ticker": "NA9.DE",
+    "isin": "DE000A3H2200",
+    "shares": 20,
+    "purchasePrice": 37.87,
+    "displayCurrency": "EUR",
+    "exchange": "XET",
+    "valueInEUR": 840.0
+  },
+  {
+    "name": "NNN REIT Inc",
+    "ticker": "NNN",
+    "isin": "US6374171063",
+    "shares": 15,
+    "purchasePrice": 32.81,
+    "displayCurrency": "USD",
+    "exchange": "NSY",
+    "valueInEUR": 468.33
+  },
+  {
+    "name": "Novo Nordisk A/S Class B",
+    "ticker": "NOVO-B.CO",
+    "isin": "DK0062498333",
+    "shares": 40,
+    "purchasePrice": 184.11,
+    "displayCurrency": "DKK",
+    "exchange": "OMK",
+    "valueInEUR": 1072.94
+  },
+  {
+    "name": "Occidental Petroleum Corp",
+    "ticker": "OXY",
+    "isin": "US6745991058",
+    "shares": 30,
+    "purchasePrice": 41.56,
+    "displayCurrency": "USD",
+    "exchange": "NSY",
+    "valueInEUR": 1039.88
+  },
+  {
+    "name": "Pfizer Inc",
+    "ticker": "PFE",
+    "isin": "US7170811035",
+    "shares": 40,
+    "purchasePrice": 23.11,
+    "displayCurrency": "USD",
+    "exchange": "NSY",
+    "valueInEUR": 745.52
+  },
+  {
+    "name": "Realty Income Corp",
+    "ticker": "O",
+    "isin": "US7561091049",
+    "shares": 30,
+    "purchasePrice": 47.1,
+    "displayCurrency": "USD",
+    "exchange": "NSY",
+    "valueInEUR": 1300.41
+  },
+  {
+    "name": "Serabi Gold PLC",
+    "ticker": "SRB.L",
+    "isin": "GB00BG5NDX91",
+    "shares": 500,
+    "purchasePrice": 129.9,
+    "displayCurrency": "GBX",
+    "exchange": "LSE",
+    "valueInEUR": 720.39
+  },
+  {
+    "name": "Sila Realty Trust Inc",
+    "ticker": "SILA",
+    "isin": "US1462805086",
+    "shares": 60,
+    "purchasePrice": 18.14,
+    "displayCurrency": "USD",
+    "exchange": "NSY",
+    "valueInEUR": 1040.18
+  },
+  {
+    "name": "Sirius XM Holdings Inc",
+    "ticker": "SIRI",
+    "isin": "US8299331004",
+    "shares": 40,
+    "purchasePrice": 18.99,
+    "displayCurrency": "USD",
+    "exchange": "NDQ",
+    "valueInEUR": 624.0
+  },
+  {
+    "name": "Verizon Communications Inc",
+    "ticker": "VZ",
+    "isin": "US92343V1044",
+    "shares": 20,
+    "purchasePrice": 34.72,
+    "displayCurrency": "USD",
+    "exchange": "NSY",
+    "valueInEUR": 658.0
+  },
+  {
+    "name": "iShares USD Treasury Bond 0-1yr UCITS ETF Dist",
+    "ticker": "IB01",
+    "isin": "IE00BGSF1X88",
+    "assetType": "etf",
+    "shares": 20,
+    "purchasePrice": 90.23,
+    "displayCurrency": "USD",
+    "exchange": "LSE",
+    "valueInEUR": 1733.04
+  },
+  {
+    "name": "iShares Gold Producers UCITS ETF USD Acc",
+    "ticker": "IS0E",
+    "isin": "IE00B6R52036",
+    "assetType": "etf",
+    "shares": 20,
+    "purchasePrice": 26.62,
+    "displayCurrency": "EUR",
+    "exchange": "TDG",
+    "valueInEUR": 500.0
+  },
+  {
+    "name": "iShares MSCI China UCITS ETF USD Acc",
+    "ticker": "ICGA",
+    "isin": "IE00BJ5JPG56",
+    "assetType": "etf",
+    "shares": 100,
+    "purchasePrice": 4.77,
+    "displayCurrency": "EUR",
+    "exchange": "XET",
+    "valueInEUR": 450.0
+  },
+  {
+    "name": "Bitcoin",
+    "ticker": "BTC-USD",
+    "isin": "",
+    "assetType": "crypto",
+    "shares": 0.1,
+    "purchasePrice": 51129.6,
+    "displayCurrency": "USD",
+    "exchange": "CRYPTO",
+    "valueInEUR": 6180.44
+  },
+  {
+    "name": "Ethereum",
+    "ticker": "ETH-USD",
+    "isin": "",
+    "assetType": "crypto",
+    "shares": 1.0,
+    "purchasePrice": 2710.67,
+    "displayCurrency": "USD",
+    "exchange": "CRYPTO",
+    "valueInEUR": 2975.0
+  }
+]

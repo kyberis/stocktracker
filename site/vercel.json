@@ -1,0 +1,61 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/docs/:rest*",
+      "destination": "/guide/",
+      "permanent": true
+    },
+    {
+      "source": "/leaf/:rest*",
+      "destination": "/#devices",
+      "permanent": true
+    },
+    {
+      "source": "/:page(about|chat|chats|contact|delete-account|demo|landing|login|membership-grant|onboarding|p|pending-approval|preview|privacy|releasenotes|signup|snaptrade|studio|survey|terms|trial|unsubscribe|verify-email|admin|aid|analisis|billing|change-password|classic|crypto|daily-digests|developer|economic-indicators|explore|home-v2|import|market-insights|network|news|office|portfolio|profile|real-estate|recommendations|screener|screening|stock|tools|u|widget|dashboard|pricing|settings)/:rest*",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.coingecko.com https://api.binance.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
+        }
+      ]
+    }
+  ]
+}

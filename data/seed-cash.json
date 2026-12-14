@@ -1,0 +1,47 @@
+[
+  {
+    "name": "CASH & CASH FUND & FTX CASH (EUR)",
+    "amountEUR": 2500.0,
+    "type": "cash",
+    "displayCurrency": "EUR",
+    "displayAmount": 2500.0,
+    "notes": "",
+    "valuationDate": ""
+  },
+  {
+    "name": "CASH & CASH FUND & FTX CASH (USD)",
+    "amountEUR": 300.0,
+    "type": "cash",
+    "displayCurrency": "EUR",
+    "displayAmount": 300.0,
+    "notes": "",
+    "valuationDate": ""
+  },
+  {
+    "name": "Apartment — Berlin Mitte",
+    "amountEUR": 280000.0,
+    "type": "real_estate",
+    "displayCurrency": "EUR",
+    "displayAmount": 280000.0,
+    "notes": "2BR, 75m² — Purchased 2019",
+    "valuationDate": "2026-03-01"
+  },
+  {
+    "name": "ING Tagesgeld",
+    "amountEUR": 15000.0,
+    "type": "savings",
+    "displayCurrency": "EUR",
+    "displayAmount": 15000.0,
+    "notes": "3.3% APY",
+    "valuationDate": "2026-03-10"
+  },
+  {
+    "name": "Riester Rente — Allianz",
+    "amountEUR": 22000.0,
+    "type": "pension",
+    "displayCurrency": "EUR",
+    "displayAmount": 22000.0,
+    "notes": "State-subsidised pension",
+    "valuationDate": "2026-01-30"
+  }
+]
