@@ -9,7 +9,8 @@
   "scripts": {
     "build": "node build.mjs",
     "sync:donate": "node scripts/sync-donate.mjs",
-    "check": "node build.mjs --check"
+    "check": "node build.mjs --check",
+    "test": "node --test"
   },
   "dependencies": {
     "marked": "^18.4.1",

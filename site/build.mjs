@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 import { parseDonateAddresses, README_PATH, DONATE_JSON_PATH } from "./scripts/sync-donate.mjs";
+import { INDEXNOW_KEY } from "./scripts/indexnow.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DIST = join(ROOT, "dist");
@@ -661,6 +662,7 @@ trefolio is open source and self-hosted: it has no hosted app. Its own MCP serve
 - [Launch announcement](${SITE_URL}/press)
 `,
 );
+write(`${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
 write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 write(
   "sitemap.xml",
