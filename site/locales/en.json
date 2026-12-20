@@ -141,5 +141,8 @@
   "develop.onlyIn": "The developer guide is available in English and Spanish.",
   "nav.about": "About",
   "about.title": "About",
-  "about.description": "Meet the person behind trefolio: a systems engineer and investor who built the portfolio tracker he always wanted, now free and open source."
+  "about.description": "Meet the person behind trefolio: a systems engineer and investor who built the portfolio tracker he always wanted, now free and open source.",
+  "nav.press": "Press",
+  "press.title": "Tax calculations for AI assistants",
+  "press.description": "trefolio launches a pay-per-use service that lets AI assistants calculate investment taxes for Spain, Portugal, Germany and the Netherlands."
 }

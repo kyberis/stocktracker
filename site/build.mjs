@@ -137,7 +137,7 @@ ${body}
 </main>
 <footer class="footer wrap">
   <span>© 2026 ${t("footer.license")} · ${t("footer.made")}</span>
-  <span class="footer-links"><a href="${aboutPath(ABOUT_LOCALES.includes(l) ? l : "en")}">${t("nav.about")}</a><a href="${MAIN_REPO}">GitHub</a><a href="${blogIndexPath(BLOG_UI[l] && blog.some((p) => p.lang === l) ? l : "en")}">Blog</a><a href="${pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "guide")}">${t("nav.guide")}</a><a href="${pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "develop")}">${t("nav.develop")}</a><a href="${pagePath(l, "donate")}">${t("nav.donate")}</a></span>
+  <span class="footer-links"><a href="${aboutPath(ABOUT_LOCALES.includes(l) ? l : "en")}">${t("nav.about")}</a><a href="${pressPath(ABOUT_LOCALES.includes(l) ? l : "en")}">${t("nav.press")}</a><a href="${MAIN_REPO}">GitHub</a><a href="${blogIndexPath(BLOG_UI[l] && blog.some((p) => p.lang === l) ? l : "en")}">Blog</a><a href="${pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "guide")}">${t("nav.guide")}</a><a href="${pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "develop")}">${t("nav.develop")}</a><a href="${pagePath(l, "donate")}">${t("nav.donate")}</a></span>
 </footer>
 </body>
 </html>
@@ -383,8 +383,11 @@ function guidePage(l, folder = "guide") {
 // /about: the founder's story (EN, ES). Same URL as the old app page, no trailing slash.
 const ABOUT_LOCALES = ["en", "es"];
 const aboutPath = (l) => (l === "en" ? "/about" : `/${l}/about`);
-function aboutPage(l) {
-  const html = marked.parse(readFileSync(join(ROOT, "about", `${l}.md`), "utf8"), { gfm: true });
+// /press: launch announcements (EN, ES), same layout as /about.
+const pressPath = (l) => (l === "en" ? "/press" : `/${l}/press`);
+const PRESS_DATE = "2026-12-20";
+function aboutPage(l, folder = "about") {
+  const html = marked.parse(readFileSync(join(ROOT, folder, `${l}.md`), "utf8"), { gfm: true });
   return `
 <div class="wrap about">
   <article class="guide prose">
@@ -610,6 +613,34 @@ for (const l of ABOUT_LOCALES) {
   );
   urls.push(aboutPath(l));
 }
+for (const l of ABOUT_LOCALES) {
+  const t = tr(l);
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: messages[l]["press.title"],
+    description: messages[l]["press.description"],
+    datePublished: PRESS_DATE,
+    inLanguage: l,
+    mainEntityOfPage: `${SITE_URL}${pressPath(l)}`,
+    publisher: { "@type": "Organization", name: "trefolio", url: SITE_URL },
+  };
+  write(
+    `${pressPath(l)}.html`,
+    layout({
+      l,
+      page: "",
+      title: `${t("press.title")} — trefolio`,
+      description: t("press.description"),
+      body: aboutPage(l, "press"),
+      canonical: pressPath(l),
+      hreflangs: [...ABOUT_LOCALES.map((x) => ({ lang: x, path: pressPath(x) })), { lang: "x-default", path: pressPath("en") }],
+      ogType: "article",
+      extraHead: `<meta property="article:published_time" content="${PRESS_DATE}">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`,
+    }),
+  );
+  urls.push(pressPath(l));
+}
 write("404.html", layout({ l: "en", page: "", title: "trefolio", description: messages.en["meta.description"], body: notFound() }));
 write(
   "llms.txt",
@@ -627,6 +658,7 @@ trefolio is open source and self-hosted: it has no hosted app. Its own MCP serve
 
 ## Separate hosted service
 - [Finance tools for agents](https://mcp.trefolio.com/llms.txt): pay-per-call tax tools over MCP. It does not read trefolio portfolios.
+- [Launch announcement](${SITE_URL}/press)
 `,
 );
 write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);
