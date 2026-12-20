@@ -277,6 +277,8 @@ Log in to your accounts server, open **Developer**, click *Generate token* and c
 
 trefolio includes an MCP server, so your AI assistant can read your portfolio and run analyses.
 
+This is not the same as `mcp.trefolio.com`, a separate hosted service with pay-per-call tax tools. That one does not read your portfolio, and it is the one listed in `trefolio.com/.well-known/mcp.json`.
+
 1. **This needs the unified accounts server (section 7)**: personal tokens are created and checked there. Get your `tfp_pat_…` token from *Developer* on your accounts server (7.6).
 2. Add the server to your assistant. For **Claude Code**:
 

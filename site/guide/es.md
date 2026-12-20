@@ -277,6 +277,8 @@ Entra en tu servidor de cuentas, abre **Developer**, haz clic en *Generate token
 
 trefolio incluye un servidor MCP, así tu asistente de IA puede leer tu cartera y hacer análisis.
 
+No es lo mismo que `mcp.trefolio.com`, un servicio aparte con herramientas fiscales de pago por llamada. Ese no lee tu cartera, y es el que figura en `trefolio.com/.well-known/mcp.json`.
+
 1. **Necesita el servidor de cuentas unificadas (sección 7)**: los tokens personales se crean y se comprueban ahí. Saca tu token `tfp_pat_…` desde *Developer* en tu servidor de cuentas (7.6).
 2. Añade el servidor a tu asistente. Para **Claude Code**:
 

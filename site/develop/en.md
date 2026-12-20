@@ -174,7 +174,7 @@ Email templates are in `src/lib/email-i18n/`, translated like the rest of the in
 
 ## MCP: every app talks to your AI, and to each other {#mcp}
 
-This is one of the most powerful parts of trefolio. **trefolio, Clara and Will each run an MCP server**, so any MCP client (Claude Desktop, Claude Code, Cursor, ChatGPT and others) can use your data, and the apps' own agents consult each other.
+This is one of the most powerful parts of trefolio. **trefolio, Clara and Will each run an MCP server**, so any MCP client (Claude Desktop, Claude Code, Cursor, ChatGPT and others) can use your data, and the apps' own agents consult each other. You host these servers yourself; `mcp.trefolio.com` is a separate hosted service with pay-per-call tax tools.
 
 | App | MCP address | Some of the tools |
 |---|---|---|
