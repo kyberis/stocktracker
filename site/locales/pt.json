@@ -141,5 +141,8 @@
   "develop.onlyIn": "O guia para programadores está disponível em inglês e espanhol.",
   "nav.about": "Sobre",
   "about.title": "Sobre o trefolio",
-  "about.description": "Conheça a pessoa por trás do trefolio: um engenheiro de sistemas e investidor que criou o acompanhamento de carteira que sempre quis, agora livre e gratuito."
+  "about.description": "Conheça a pessoa por trás do trefolio: um engenheiro de sistemas e investidor que criou o acompanhamento de carteira que sempre quis, agora livre e gratuito.",
+  "nav.press": "Imprensa",
+  "press.title": "Cálculo de impostos para assistentes de IA",
+  "press.description": "A trefolio lança um serviço pago por utilização para que os assistentes de IA calculem os impostos dos investimentos em Espanha, Portugal, Alemanha e Países Baixos."
 }

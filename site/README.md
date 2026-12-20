@@ -17,6 +17,7 @@ npx serve dist    # preview locally
 | `locales/{en,es,pt,fr}.json` | All UI copy. The build fails if a key is missing in any locale. |
 | `guide/{en,es}.md` | The setup guide (Markdown, rendered at `/guide/` and `/es/guide/`). |
 | `develop/{en,es}.md` | The developer guide (rendered at `/develop/` and `/es/develop/`). |
+| `press/{en,es}.md` | The launch announcement (rendered at `/press` and `/es/press`). |
 | `data/blog.json` | Blog articles, served at their old `/blog/...` URLs. Regenerate with `npx tsx scripts/export-blog-for-site.ts` from the repo root. |
 | `data/donate.json` | BTC/ETH/SOL addresses, copied from the root README `## Donate` with `npm run sync:donate`. The build fails if they drift. |
 | `assets/donate.js` | The donate app (live EUR price → coin amount, QR, wallet links, browser-wallet payment for ETH). |
