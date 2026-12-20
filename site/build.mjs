@@ -611,6 +611,24 @@ for (const l of ABOUT_LOCALES) {
   urls.push(aboutPath(l));
 }
 write("404.html", layout({ l: "en", page: "", title: "trefolio", description: messages.en["meta.description"], body: notFound() }));
+write(
+  "llms.txt",
+  `# trefolio
+
+> ${messages.en["meta.description"]}
+
+trefolio is open source and self-hosted: it has no hosted app. Its own MCP server runs on each user's installation.
+
+## Docs
+- [Setup guide](${SITE_URL}/guide/): install, market data, imports, AI features
+- [Portfolio MCP server](${SITE_URL}/guide/#mcp): connect an assistant to your own installation
+- [Developer guide](${SITE_URL}/develop/)
+- [Source code](${MAIN_REPO})
+
+## Separate hosted service
+- [Finance tools for agents](https://mcp.trefolio.com/llms.txt): pay-per-call tax tools over MCP. It does not read trefolio portfolios.
+`,
+);
 write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 write(
   "sitemap.xml",

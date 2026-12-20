@@ -20,7 +20,7 @@ npx serve dist    # preview locally
 | `data/blog.json` | Blog articles, served at their old `/blog/...` URLs. Regenerate with `npx tsx scripts/export-blog-for-site.ts` from the repo root. |
 | `data/donate.json` | BTC/ETH/SOL addresses, copied from the root README `## Donate` with `npm run sync:donate`. The build fails if they drift. |
 | `assets/donate.js` | The donate app (live EUR price → coin amount, QR, wallet links, browser-wallet payment for ETH). |
-| `vercel.json` | Static hosting config: old app routes redirect to `/`, security headers. |
+| `vercel.json` | Static hosting config: old app routes redirect to `/`, `/.well-known/mcp.json` redirects to `mcp.trefolio.com`, security headers. |
 
 The Vercel project `trefolio` uses **Root Directory = `site`**, so the root
 `vercel.json` (the app's crons) does not apply to trefolio.com. Self-hosters
