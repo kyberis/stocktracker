@@ -174,6 +174,8 @@ Las plantillas de email están en `src/lib/email-i18n/`, traducidas como el rest
 
 ## MCP: cada app habla con tu IA, y entre ellas {#mcp}
 
+Este es el servidor que alojas tú; `mcp.trefolio.com` es un servicio aparte con herramientas fiscales de pago por llamada.
+
 Esta es una de las partes más potentes de trefolio. **trefolio, Clara y Will tienen cada uno un servidor MCP**, así que cualquier cliente MCP (Claude Desktop, Claude Code, Cursor, ChatGPT y otros) puede usar tus datos, y los agentes de las apps se consultan entre sí.
 
 | App | Dirección MCP | Algunas herramientas |
