@@ -40,7 +40,7 @@ jobs:
 
   e2e-aid:
     name: E2E — AID smoke
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # ubuntu-latest (26.04) is not supported by our Playwright version
     steps:
       - uses: actions/checkout@v4
 
@@ -75,7 +75,7 @@ jobs:
 
   e2e-a11y:
     name: E2E — axe a11y smoke
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # ubuntu-latest (26.04) is not supported by our Playwright version
     steps:
       - uses: actions/checkout@v4
 
@@ -110,7 +110,7 @@ jobs:
 
   e2e-views:
     name: E2E — Views nav smoke
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # ubuntu-latest (26.04) is not supported by our Playwright version
     steps:
       - uses: actions/checkout@v4
 
