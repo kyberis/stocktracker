@@ -7,6 +7,16 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/.well-known/mcp.json",
+      "destination": "https://mcp.trefolio.com/.well-known/mcp.json",
+      "permanent": false
+    },
+    {
+      "source": "/llms.txt",
+      "destination": "https://mcp.trefolio.com/llms.txt",
+      "permanent": false
+    },
+    {
       "source": "/docs/:rest*",
       "destination": "/guide/",
       "permanent": true
