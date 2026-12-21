@@ -93,3 +93,11 @@ regular en lugar de una lotería.
 - Benchmark de una corrida: 3 ceros 3 ms · 4 ceros 0.28 s · 5 ceros 1.5 s · 6 ceros 30 s.
 - Con dificultad ~150 T: tu Python tardaría en promedio **~2×10¹⁰ años** (más que la edad del
   universo); un Bitaxe de 1.2 TH/s, **~17.000 años** (≈ 6×10⁻⁵ de probabilidad por año).
+
+---
+
+## Parte 2 — Minero Stratum real (multi-núcleo, pago verificado)
+
+Ver [`parte2/PASO_A_PASO.md`](parte2/PASO_A_PASO.md): conexión a un pool por Stratum, armado de
+coinbase → merkle root → header, minería con todos los núcleos, y verificación de que la
+recompensa le paga a tu dirección antes de minar cada trabajo.
