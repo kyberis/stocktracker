@@ -1,0 +1,120 @@
+{
+  "synced": "2026-12-21",
+  "base": "https://mcp.trefolio.com",
+  "servers": [
+    {
+      "id": "all",
+      "url": "https://mcp.trefolio.com/mcp",
+      "tools": [
+        "pt_capital_gains",
+        "pt_crypto_gains",
+        "es_savings_gains",
+        "nl_box3",
+        "de_capital_gains",
+        "what_if_sell"
+      ]
+    },
+    {
+      "id": "tax-pt",
+      "url": "https://mcp.trefolio.com/mcp/tax-pt",
+      "tools": [
+        "pt_capital_gains",
+        "pt_crypto_gains"
+      ]
+    },
+    {
+      "id": "tax-es",
+      "url": "https://mcp.trefolio.com/mcp/tax-es",
+      "tools": [
+        "es_savings_gains"
+      ]
+    },
+    {
+      "id": "tax-nl",
+      "url": "https://mcp.trefolio.com/mcp/tax-nl",
+      "tools": [
+        "nl_box3"
+      ]
+    },
+    {
+      "id": "tax-de",
+      "url": "https://mcp.trefolio.com/mcp/tax-de",
+      "tools": [
+        "de_capital_gains"
+      ]
+    },
+    {
+      "id": "what-if",
+      "url": "https://mcp.trefolio.com/mcp/what-if",
+      "tools": [
+        "what_if_sell"
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "name": "pt_capital_gains",
+      "price_sats": 200,
+      "price_usdc": "0.02",
+      "free_trial_per_day": 1,
+      "mcp_endpoint": "https://mcp.trefolio.com/mcp/tax-pt"
+    },
+    {
+      "name": "pt_crypto_gains",
+      "price_sats": 200,
+      "price_usdc": "0.02",
+      "free_trial_per_day": 1,
+      "mcp_endpoint": "https://mcp.trefolio.com/mcp/tax-pt"
+    },
+    {
+      "name": "es_savings_gains",
+      "price_sats": 200,
+      "price_usdc": "0.02",
+      "free_trial_per_day": 1,
+      "mcp_endpoint": "https://mcp.trefolio.com/mcp/tax-es"
+    },
+    {
+      "name": "nl_box3",
+      "price_sats": 200,
+      "price_usdc": "0.02",
+      "free_trial_per_day": 0,
+      "mcp_endpoint": "https://mcp.trefolio.com/mcp/tax-nl"
+    },
+    {
+      "name": "de_capital_gains",
+      "price_sats": 200,
+      "price_usdc": "0.02",
+      "free_trial_per_day": 1,
+      "mcp_endpoint": "https://mcp.trefolio.com/mcp/tax-de"
+    },
+    {
+      "name": "what_if_sell",
+      "price_sats": 200,
+      "price_usdc": "0.02",
+      "free_trial_per_day": 0,
+      "mcp_endpoint": "https://mcp.trefolio.com/mcp/what-if"
+    }
+  ],
+  "free_tools": [
+    "get_pricing",
+    "buy_credits",
+    "get_example",
+    "validate_trades",
+    "parse_broker_csv",
+    "get_balance"
+  ],
+  "credits": {
+    "min_sats": 300,
+    "max_sats": 1000000
+  },
+  "credits_bonus": [
+    {
+      "from_sats": 5000,
+      "bonus_pct": 10
+    },
+    {
+      "from_sats": 20000,
+      "bonus_pct": 20
+    }
+  ]
+}
