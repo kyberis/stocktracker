@@ -186,3 +186,28 @@ input:focus, .choice:focus-visible, .btn:focus-visible, a:focus-visible { outlin
 /* about */
 .about { max-width: 760px; padding-top: 48px; padding-bottom: 64px; }
 .about blockquote { border-left: 3px solid #10b981; padding-left: 1.25rem; font-style: italic; color: var(--muted); }
+
+/* ---------- MCP (homepage teaser + /mcp page) ---------- */
+.mcp-teaser { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
+.mcp-teaser > div:first-child { flex: 1 1 420px; min-width: 0; }
+.mcp-teaser .sub { margin-bottom: 20px; }
+.code-row { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 20px; }
+.code-row pre { flex: 1; min-width: 0; margin: 0; background: var(--dark); color: #e2e8f0; padding: 12px 16px; border-radius: 12px; overflow-x: auto; font-family: "JetBrains Mono", monospace; font-size: 0.85rem; line-height: 1.7; }
+.code-row .copy { flex: none; }
+.hero .notice { margin-top: 24px; }
+.checks-lg { gap: 18px; font-size: 1rem; max-width: 820px; }
+.checks-lg strong { color: var(--ink); }
+.tools li { align-items: baseline; }
+.tool-name { font-family: "JetBrains Mono", monospace; font-size: 0.9rem; font-weight: 500; min-width: 190px; }
+.tool-price { font-size: 0.85rem; font-weight: 600; color: var(--accent-ink); min-width: 150px; }
+#tools h3 { margin: 32px 0 14px; }
+.clients, .faqs { display: grid; gap: 12px; max-width: 860px; }
+.clients details, .faqs details { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 0 18px; }
+.clients summary, .faqs summary { cursor: pointer; font-weight: 600; padding: 16px 0; min-height: 44px; }
+.clients details[open], .faqs details[open] { padding-bottom: 16px; }
+.clients details p, .faqs details p { color: var(--muted); margin: 0 0 12px; }
+.endpoints { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 0.9rem; }
+.endpoints code { overflow-wrap: anywhere; }
+.dev-links { flex-wrap: wrap; }
+.dark .dev-links .btn-outline { color: #fff; border-color: #475569; }
+.tools .repo-desc { flex-basis: 100%; }
