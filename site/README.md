@@ -21,7 +21,7 @@ npx serve dist    # preview locally
 | `data/blog.json` | Blog articles, served at their old `/blog/...` URLs. Regenerate with `npx tsx scripts/export-blog-for-site.ts` from the repo root. |
 | `data/donate.json` | BTC/ETH/SOL addresses, copied from the root README `## Donate` with `npm run sync:donate`. The build fails if they drift. |
 | `data/mcp.json` | Snapshot of the hosted MCP server (mcp.trefolio.com): endpoints, tools and prices for `/mcp/`. Refresh with `npm run sync:mcp`; the build fails if a tool has no `mcp.tool.<name>` copy in the locales. |
-| `assets/mcp.js` | Copy buttons on `/mcp/` (the CSP blocks inline scripts). |
+| `assets/mcp.js` | Copy buttons and live prices on `/mcp/`, read from `mcp.trefolio.com/pricing.json`, which `connect-src` allows (the CSP blocks inline scripts). |
 | `assets/donate.js` | The donate app (live EUR price → coin amount, QR, wallet links, browser-wallet payment for ETH). |
 | `scripts/indexnow.mjs` | Tells Bing and other IndexNow search engines which pages changed. `.github/workflows/site-deploy.yml` runs it after each deployment. |
 | `scripts/stage.mjs`, `scripts/publish.sh` | Prepare the build for S3 and publish it. |

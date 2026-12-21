@@ -103,6 +103,10 @@
     "parse_broker_csv",
     "get_balance"
   ],
+  "credits": {
+    "min_sats": 300,
+    "max_sats": 1000000
+  },
   "credits_bonus": [
     {
       "from_sats": 5000,

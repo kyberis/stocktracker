@@ -27,8 +27,8 @@ accounts IdP, Clara, Will, trefolio Leaf, and Crypto Wallet Leaf.
 | Page | `site/develop/{en,es}.md` → `/develop/`, `/es/develop/` | Developer guide: architecture, `./setup.sh`, own AI models, providers, MCP across apps, flags/experiments/analytics, C++ firmware |
 | Page | `site/data/blog.json` → `/blog`, `/blog/<slug>`, `/blog/<lang>`, `/blog/<lang>/<slug>` | The SEO articles of the hosted era, same URLs (no trailing slash) as the old Next.js blog, with hreflang between translations, `BlogPosting` JSON-LD and a "written when trefolio was hosted" notice |
 | Script | `scripts/export-blog-for-site.ts` | Regenerates `site/data/blog.json` from `src/lib/blog-posts*.ts` (`npx tsx scripts/export-blog-for-site.ts`); rewrites sign-up links to `/guide/` and screenshots to `site/assets/blog/` |
-| Page | `site/build.mjs` → `/mcp/` (+ `/es/`, `/pt/`, `/fr/`) | Hosted MCP server (mcp.trefolio.com, pay per call in sats/USDC): endpoint, tools, per-client setup, payment, FAQ; copy buttons in `site/assets/mcp.js`. The landing has a short `#mcp` teaser |
-| Script | `site/scripts/sync-mcp.mjs` | Snapshots endpoints, tools and prices from mcp.trefolio.com into `site/data/mcp.json` (`npm run sync:mcp`) |
+| Page | `site/build.mjs` → `/mcp/` (+ `/es/`, `/pt/`, `/fr/`) | Hosted MCP server (mcp.trefolio.com, pay per call in sats/USDC): endpoint, tools and prices, per-client setup, how to pay step by step, FAQ. `site/assets/mcp.js` has the copy buttons and replaces the prices with the live ones. The landing has a short `#mcp` teaser |
+| Script | `site/scripts/sync-mcp.mjs` | Snapshots endpoints, tools and prices from mcp.trefolio.com into `site/data/mcp.json` (`npm run sync:mcp`); shown with its date when the live prices cannot be read |
 | Config | `site/vercel.json` | Static hosting, redirects of old app routes to `/`, CSP |
 | Script | `site/scripts/sync-donate.mjs` | Copies addresses from README `## Donate` to `site/data/donate.json` |
 | Script | `scripts/vercel-hobby-crons.mjs` | For self-hosters on Vercel Hobby: makes app crons daily |
@@ -42,7 +42,10 @@ is missing or extra in a locale.
 
 ## 5. API surface
 
-None of its own. The donate app calls public price APIs from the browser:
+None of its own. `/mcp/` reads `https://mcp.trefolio.com/pricing.json` from the
+browser on every visit: prices, enabled tools, free calls, credit bonuses and
+payment methods are set in that server's backend, so they change here without a
+new build. The donate app calls public price APIs from the browser:
 CoinGecko `simple/price` (EUR), falling back to Binance `ticker/price`. If both
 fail, fixed amounts show an error and "Any amount" still works.
 

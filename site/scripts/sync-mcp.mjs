@@ -11,6 +11,13 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 export const MCP_JSON_PATH = join(ROOT, "data", "mcp.json");
 const BASE = "https://mcp.trefolio.com";
 
+// The server states the limits inside a sentence: "buy_credits (300-1000000 sats), then …".
+function creditLimits(pricing) {
+  const m = /buy_credits \((\d+)-(\d+) sats\)/.exec(pricing.payment_methods?.credits ?? "");
+  if (!m) throw new Error("pricing.json no longer states the credit limits: update creditLimits()");
+  return { min_sats: Number(m[1]), max_sats: Number(m[2]) };
+}
+
 async function getJson(path) {
   const res = await fetch(`${BASE}${path}`, { headers: { accept: "application/json" } });
   if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
@@ -31,6 +38,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       mcp_endpoint: t.mcp_endpoint,
     })),
     free_tools: pricing.free_tools,
+    credits: creditLimits(pricing),
     credits_bonus: pricing.credits_bonus ?? [],
   };
   writeFileSync(MCP_JSON_PATH, `${JSON.stringify(data, null, 2)}\n`);

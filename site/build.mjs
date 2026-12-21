@@ -380,12 +380,30 @@ function mcpPage(l) {
   const t = tr(l);
   const url = `${mcp.base}/mcp`;
   const minPrice = Math.min(...mcp.tools.map((x) => x.price_sats));
-  const priceText = `${minPrice.toLocaleString(l)} sats`;
+  const sats = (n) => `${n.toLocaleString(l)} sats`;
+  // assets/mcp.js replaces every price below with the live one; this snapshot is what no-JS readers see.
+  const trialTag = (n) => (n > 0 ? `<span class="tag">${n === 1 ? t("mcp.tools.trial") : t("mcp.tools.trialN").replace("{n}", n)}</span>` : "");
+  const priceLabel = (x) => `${sats(x.price_sats)}${x.price_usdc ? ` · ${esc(x.price_usdc)} USDC` : ""}`;
+  const packs = [Math.max(mcp.credits.min_sats, minPrice), ...mcp.credits_bonus.map((b) => b.from_sats)]
+    .map((pay) => {
+      const pct = Math.max(0, ...mcp.credits_bonus.filter((b) => pay >= b.from_sats).map((b) => b.bonus_pct));
+      const get = pay + Math.floor((pay * pct) / 100);
+      return `<tr><td>${sats(pay)}</td><td>${sats(get)}${pct ? ` <span class="tag">+${pct}%</span>` : ""}</td><td>${Math.floor(get / minPrice).toLocaleString(l)}</td></tr>`;
+    })
+    .join("");
+  const packExample = sats(mcp.credits_bonus[0]?.from_sats ?? mcp.credits.min_sats);
+  const steps = (keys) => `<ol class="pay-steps">${keys.map((k) => `<li>${t(k).replace("{amount}", packExample)}</li>`).join("")}</ol>`;
+  const lightning = [1, 2, 3, 4, 5].map((n) => `<li><strong>${t(`mcp.steps.l${n}.t`)}</strong><p>${t(`mcp.steps.l${n}.d`)}</p></li>`).join("");
+  const js = {
+    // Text the script needs, in this page's language.
+    locale: l, free: messages[l]["mcp.tools.freeTag"], trial: messages[l]["mcp.tools.trial"], trialN: messages[l]["mcp.tools.trialN"],
+    live: messages[l]["mcp.price.live"], from: messages[l]["mcp.price.from"], creditsSub: messages[l]["mcp.credits.sub"],
+  };
   const copyBtn = (text) => `<button type="button" class="btn btn-outline btn-sm copy" data-copy="${esc(text)}" data-done="${t("mcp.copied")}">${t("mcp.copy")}</button>`;
   const code = (text) => `<div class="code-row"><pre><code>${esc(text)}</code></pre>${copyBtn(text)}</div>`;
   const can = [1, 2, 3, 4].map((i) => `<li>${ICON.check}<span><strong>${t(`mcp.can.b${i}.t`)}</strong> ${t(`mcp.can.b${i}.d`)}</span></li>`).join("");
   const paid = mcp.tools
-    .map((x) => `<li><code class="tool-name">${esc(x.name)}</code><span class="tool-price">${x.price_sats.toLocaleString(l)} sats · ${esc(x.price_usdc)} USDC</span>${x.free_trial_per_day > 0 ? `<span class="tag">${t("mcp.tools.trial")}</span>` : ""}<span class="repo-desc">${t(`mcp.tool.${x.name}`)}</span></li>`)
+    .map((x) => `<li data-tool="${esc(x.name)}"><code class="tool-name">${esc(x.name)}</code><span class="tool-price">${priceLabel(x)}</span>${trialTag(x.free_trial_per_day)}<span class="repo-desc">${t(`mcp.tool.${x.name}`)}</span></li>`)
     .join("");
   const free = mcp.free_tools
     .map((name) => `<li><code class="tool-name">${esc(name)}</code><span class="tool-price">${t("mcp.tools.freeTag")}</span><span class="repo-desc">${t(`mcp.tool.${name}`)}</span></li>`)
@@ -404,7 +422,6 @@ function mcpPage(l) {
     .filter((x) => x.id !== "all")
     .map((x) => `<li><code>${esc(x.url)}</code> <span class="muted">${x.tools.map(esc).join(", ")}</span></li>`)
     .join("");
-  const pay = ["l402", "credits", "x402"].map((k) => `<div class="card"><h3>${t(`mcp.pay.${k}.t`)}</h3><p>${t(`mcp.pay.${k}.d`)}</p></div>`).join("");
   const faq = [1, 2, 3, 4, 5, 6].map((i) => `<details class="faq"><summary>${t(`mcp.faq.q${i}`)}</summary><p>${t(`mcp.faq.a${i}`)}</p></details>`).join("");
   const devLinks = [
     ["llms.txt", "/llms.txt"],
@@ -424,11 +441,13 @@ function mcpPage(l) {
     <p class="kicker">${t("mcp.kicker")}</p>
     <h1>${t("mcp.title")}</h1>
     <p class="lead">${t("mcp.lead")}</p>
+    <p class="price-from" id="price-from">${t("mcp.price.from").replace("{price}", sats(minPrice))}</p>
     <p class="legend">${t("mcp.endpointLabel")}</p>
     ${code(url)}
     <div class="ctas">
       <a class="btn btn-primary" href="#connect">${t("mcp.ctaConnect")}</a>
-      <a class="btn btn-outline" href="#tools">${t("mcp.ctaTools")}</a>
+      <a class="btn btn-outline" href="#tools">${t("mcp.ctaPrices")}</a>
+      <a class="btn btn-outline" href="#pay" id="cta-pay">${t("mcp.ctaPay")}</a>
     </div>
     <p class="notice">${t("mcp.hosted")} <a href="${develop}">${t("nav.develop")} →</a></p>
   </div>
@@ -443,9 +462,15 @@ function mcpPage(l) {
 
 <section id="tools" class="wrap section">
   <h2>${t("mcp.tools.title")}</h2>
-  <p class="sub">${t("mcp.tools.sub").replace("{price}", priceText).replace("pricing.json", `<a href="${mcp.base}/pricing.json">pricing.json</a>`)}</p>
+  <p class="sub">${t("mcp.tools.sub")}</p>
+  <p class="small" id="price-status" role="status">${t("mcp.price.snapshot").replace("{date}", new Date(`${mcp.synced}T12:00:00Z`).toLocaleDateString(l, { dateStyle: "long", timeZone: "UTC" }))} <a href="${mcp.base}/pricing.json">pricing.json</a></p>
   <h3>${t("mcp.tools.paid")}</h3>
-  <ul class="repos tools">${paid}</ul>
+  <ul class="repos tools" id="paid-tools">${paid}</ul>
+  <div id="credits">
+  <h3>${t("mcp.credits.title")}</h3>
+  <p class="small" id="credits-sub">${t("mcp.credits.sub").replace("{min}", sats(mcp.credits.min_sats))}</p>
+  <div class="table-wrap"><table class="price-table"><thead><tr><th>${t("mcp.credits.pay")}</th><th>${t("mcp.credits.get")}</th><th>${t("mcp.credits.calls")}</th></tr></thead><tbody id="credit-packs">${packs}</tbody></table></div>
+  </div>
   <h3>${t("mcp.tools.free")}</h3>
   <ul class="repos tools">${free}</ul>
 </section>
@@ -465,12 +490,16 @@ function mcpPage(l) {
   </div>
 </section>
 
-<section class="band">
+<section id="pay" class="band">
   <div class="wrap">
-    <h2>${t("mcp.pay.title")}</h2>
-    <p class="sub">${t("mcp.pay.sub")}</p>
-    <div class="grid3">${pay}</div>
-    <p class="small">${t("mcp.pay.refund")}</p>
+    <h2>${t("mcp.steps.title")}</h2>
+    <p class="sub">${t("mcp.steps.sub")}</p>
+    <ol class="pay-steps pay-main">${lightning}</ol>
+    <p class="notice">${t("mcp.steps.note")} ${t("mcp.pay.refund")}</p>
+    <div class="pay-other">
+      <div class="card"><h3>${t("mcp.steps.credits.t")}</h3>${steps(["mcp.steps.c1", "mcp.steps.c2", "mcp.steps.c3", "mcp.steps.c4"])}</div>
+      <div class="card" id="pay-usdc"><h3>${t("mcp.steps.usdc.t")}</h3>${steps(["mcp.steps.u1", "mcp.steps.u2", "mcp.steps.u3"])}</div>
+    </div>
   </div>
 </section>
 
@@ -486,6 +515,7 @@ function mcpPage(l) {
     <div class="ctas dev-links">${devLinks}</div>
   </div>
 </section>
+<script type="application/json" id="mcp-i18n">${JSON.stringify(js).replace(/</g, "\\u003c")}</script>
 <script src="${asset("mcp.js")}" defer></script>`;
 }
 
