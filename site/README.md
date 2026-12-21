@@ -21,9 +21,12 @@ npx serve dist    # preview locally
 | `data/blog.json` | Blog articles, served at their old `/blog/...` URLs. Regenerate with `npx tsx scripts/export-blog-for-site.ts` from the repo root. |
 | `data/donate.json` | BTC/ETH/SOL addresses, copied from the root README `## Donate` with `npm run sync:donate`. The build fails if they drift. |
 | `assets/donate.js` | The donate app (live EUR price → coin amount, QR, wallet links, browser-wallet payment for ETH). |
-| `scripts/indexnow.mjs` | Tells Bing and other IndexNow search engines which pages changed. `.github/workflows/indexnow.yml` runs it after each production deployment. |
+| `scripts/indexnow.mjs` | Tells Bing and other IndexNow search engines which pages changed. `.github/workflows/site-deploy.yml` runs it after each deployment. |
+| `scripts/stage.mjs`, `scripts/publish.sh` | Prepare the build for S3 and publish it. |
 | `vercel.json` | Static hosting config: old app routes redirect to `/`, `/.well-known/mcp.json` redirects to `mcp.trefolio.com`, security headers. |
 
-The Vercel project `trefolio` uses **Root Directory = `site`**, so the root
-`vercel.json` (the app's crons) does not apply to trefolio.com. Self-hosters
-deploy the repo root as usual — see `guide/en.md`.
+trefolio.com is static files on S3 behind CloudFront. Pushing a change in `site/`
+to `main` publishes it (`.github/workflows/site-deploy.yml`). The redirects and
+security headers in `vercel.json` are built into the CloudFront setup, which is
+deployed separately: changing them here does not change trefolio.com by itself.
+Self-hosters deploy the repo root as usual — see `guide/en.md`.

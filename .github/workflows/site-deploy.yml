@@ -1,0 +1,92 @@
+name: Site deploy
+
+# Publishes site/ to trefolio.com (S3 + CloudFront), then tells Bing and other IndexNow
+# search engines which pages changed. Run it by hand to publish again; tick "all_pages"
+# to send every page to IndexNow.
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/site-deploy.yml"]
+  workflow_dispatch:
+    inputs:
+      all_pages:
+        description: Send every page to IndexNow, not only the changed ones
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # The AWS role only trusts the main branch.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build the site
+        working-directory: site
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          npm run build
+          node scripts/stage.mjs dist "$RUNNER_TEMP/staged"
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_SITE_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Publish
+        env:
+          BUCKET: ${{ secrets.AWS_SITE_BUCKET }}
+          DISTRIBUTION: ${{ secrets.AWS_SITE_DISTRIBUTION_ID }}
+        run: site/scripts/publish.sh "$RUNNER_TEMP/staged" "$BUCKET" "$DISTRIBUTION"
+
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build the deployed site
+        working-directory: site
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+      - name: Send every page
+        if: inputs.all_pages
+        run: node site/scripts/indexnow.mjs --all site/dist
+      - name: Send the pages that changed since the previous successful run
+        if: ${{ !inputs.all_pages }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/site-deploy.yml/runs?branch=main&status=success&per_page=1" \
+            --jq '.workflow_runs[0].head_sha // empty')
+          previous=${previous:-$BEFORE}
+          if [ -z "$previous" ] || ! git cat-file -e "$previous^{commit}"; then
+            echo "No previous deployment to compare with."
+            exit 0
+          fi
+          git worktree add --detach ../previous "$previous"
+          (cd ../previous/site && npm ci --ignore-scripts && npm run build)
+          node site/scripts/indexnow.mjs ../previous/site/dist site/dist
