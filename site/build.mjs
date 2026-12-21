@@ -3,6 +3,7 @@
 //   npm run build   → site/dist/
 //   npm run check   → validate translations + donate addresses only
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
@@ -31,6 +32,9 @@ const REPOS = [
 ];
 
 // ---------- data + validation ----------
+
+// The hash changes with the file, so returning visitors never mix a new page with an old cached asset.
+const asset = (name) => `/assets/${name}?v=${createHash("sha256").update(readFileSync(join(DIST, "assets", name))).digest("hex").slice(0, 10)}`;
 
 const messages = Object.fromEntries(
   LOCALES.map((l) => [l, JSON.parse(readFileSync(join(ROOT, "locales", `${l}.json`), "utf8"))]),
@@ -125,7 +129,7 @@ ${alternates}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="${asset("style.css")}">
 ${extraHead}
 </head>
 <body>
@@ -368,8 +372,8 @@ function donatePage(l) {
   </div>
 </section>
 <script type="application/json" id="donate-config">${config}</script>
-<script src="/assets/qrcode.js" defer></script>
-<script src="/assets/donate.js" defer></script>`;
+<script src="${asset("qrcode.js")}" defer></script>
+<script src="${asset("donate.js")}" defer></script>`;
 }
 
 function mcpPage(l) {
@@ -482,7 +486,7 @@ function mcpPage(l) {
     <div class="ctas dev-links">${devLinks}</div>
   </div>
 </section>
-<script src="/assets/mcp.js" defer></script>`;
+<script src="${asset("mcp.js")}" defer></script>`;
 }
 
 function slugify(text) {
