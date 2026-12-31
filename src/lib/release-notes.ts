@@ -17,6 +17,23 @@ export interface ReleaseEntry {
 
 export const releaseNotes: ReleaseEntry[] = [
   {
+    version: "2.5.294",
+    date: "2026-12-31",
+    title: "Bitcoin miner monitor",
+    titleTranslations: {
+      es: "Monitor de minero Bitcoin",
+    },
+    changes: [
+      {
+        type: "feature",
+        text: "A NerdAxe or NerdQAxe can send its metrics straight to trefolio, which stores them and charts hashrate, temperature and power at `/miner`. It uses the InfluxDB option already in the miner's firmware, so no extra server is needed. Off by default: turn on `miner_monitor_enabled` in Admin → Feature flags.",
+        translations: {
+          es: "Un NerdAxe o NerdQAxe puede enviar sus métricas directamente a trefolio, que las guarda y muestra gráficos de hashrate, temperatura y consumo en `/miner`. Usa la opción InfluxDB que ya trae el firmware del minero, así que no hace falta otro servidor. Viene desactivado: activa `miner_monitor_enabled` en Admin → Feature flags.",
+        },
+      },
+    ],
+  },
+  {
     version: "2.5.293",
     date: "2026-12-13",
     title: "Use your own AI models",

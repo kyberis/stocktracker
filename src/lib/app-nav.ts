@@ -121,6 +121,16 @@ export const APP_NAV_PRIMARY: AppNavPrimaryItem[] = [
     mobileWebMore: true,
   },
   {
+    href: "/miner",
+    labelKey: "minerNav",
+    featureFlag: "miner_monitor_enabled",
+    matches: exactOrChild("/miner"),
+    desktop: true,
+    desktopTopStrip: false,
+    mobileWebTab: false,
+    mobileWebMore: true,
+  },
+  {
     href: "/economic-indicators",
     labelKey: "indicatorsNav",
     tierBadge: "pro",
@@ -238,6 +248,7 @@ export type AppNavSidebarIconId =
   | "newspaper"
   | "crypto"
   | "indicators"
+  | "miner"
   | "network"
   | "widget";
 
@@ -252,6 +263,7 @@ export const APP_NAV_SIDEBAR_ICON: Record<string, AppNavSidebarIconId> = {
   "/daily-digests": "newspaper",
   "/crypto": "crypto",
   "/economic-indicators": "indicators",
+  "/miner": "miner",
   "/network": "network",
   "/widget/setup": "widget",
 };

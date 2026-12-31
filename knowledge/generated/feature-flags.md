@@ -40,6 +40,7 @@ Flags from `ALL_PLATFORM_FEATURES` in [`src/lib/db/settings.ts`](../../src/lib/d
 - `market_data_fmp_portfolio_news`
 - `market_data_fmp_search`
 - `mcp_fmp_proxy`
+- `miner_monitor_enabled`
 - `mobile_app_enabled`
 - `portfolio_anomaly_agent`
 - `portfolio_v2_chart_enabled`

@@ -4904,6 +4904,49 @@ Si crees que esto fue un error o tienes más preguntas, contáctanos en support@
       }
     },
   },
+  {
+    version: 159,
+    description: "Bitcoin miner metrics: miners and miner_samples",
+    up: async (client: Client) => {
+      await client.batch([
+        `CREATE TABLE IF NOT EXISTS miners (
+          id TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          name TEXT NOT NULL,
+          token_hash TEXT NOT NULL UNIQUE,
+          created_at TEXT NOT NULL
+        )`,
+        "CREATE INDEX IF NOT EXISTS idx_miners_user ON miners(user_id)",
+        `CREATE TABLE IF NOT EXISTS miner_samples (
+          miner_id TEXT NOT NULL REFERENCES miners(id) ON DELETE CASCADE,
+          ts INTEGER NOT NULL,
+          hashrate_ghs REAL,
+          hashrate_1m_ghs REAL,
+          temp_c REAL,
+          vr_temp_c REAL,
+          power_w REAL,
+          input_v REAL,
+          input_a REAL,
+          core_v REAL,
+          fan_rpm REAL,
+          fan_pct REAL,
+          accepted REAL,
+          rejected REAL,
+          duplicates REAL,
+          pool_errors REAL,
+          session_best_diff REAL,
+          best_diff REAL,
+          uptime_s REAL,
+          total_uptime_s REAL,
+          blocks_found REAL,
+          total_blocks_found REAL,
+          ping_ms REAL,
+          ping_loss REAL,
+          PRIMARY KEY (miner_id, ts)
+        ) WITHOUT ROWID`,
+      ]);
+    },
+  },
 ];
 
 export async function runMigrations(client: Client) {

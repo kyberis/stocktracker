@@ -72,6 +72,12 @@ const PUBLIC_API_ROUTES = new Set([
   "/api/device/config",
   "/api/device/heartbeat",
   "/api/device/notifications",
+  // InfluxDB-compatible intake for Bitcoin miners — token auth is enforced inside each route.
+  "/ping",
+  "/api/v2/write",
+  "/api/v2/query",
+  "/api/v2/buckets",
+  "/api/v2/orgs",
   "/api/notifications/push/vapid-key",
   "/api/email/unsubscribe",
   "/api/webhooks/resend",

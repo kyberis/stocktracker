@@ -47,6 +47,8 @@ Source: [`src/lib/db/migrations.ts`](../../src/lib/db/migrations.ts)
 | `market_digest_translations` | [`src/lib/db/market-digests.ts`](../../src/lib/db/market-digests.ts) |
 | `market_digests` | [`src/lib/db/market-digests.ts`](../../src/lib/db/market-digests.ts) |
 | `mcp_analytics_events` | [`src/lib/db/mcp-analytics.ts`](../../src/lib/db/mcp-analytics.ts) |
+| `miner_samples` | [`src/lib/db/migrations.ts`](../../src/lib/db/migrations.ts) |
+| `miners` | [`src/lib/db/index.ts`](../../src/lib/db/index.ts) |
 | `moat_auto_tickers` | [`src/lib/db/migrations.ts`](../../src/lib/db/migrations.ts) |
 | `moat_cache` | [`src/lib/db/migrations.ts`](../../src/lib/db/migrations.ts) |
 | `moat_reports` | [`src/lib/db/migrations.ts`](../../src/lib/db/migrations.ts) |

@@ -34,6 +34,7 @@ export type PlatformFeature =
   | "ai_report_enabled"
   | "portfolio_v2_chart_enabled"
   | "social_network_enabled"
+  | "miner_monitor_enabled"
   | "market_data_fmp_search"
   | "market_data_fmp_fundamentals"
   | "market_data_fmp_intelligence"
@@ -521,6 +522,7 @@ export const ALL_PLATFORM_FEATURES = [
   "ai_report_enabled",
   "portfolio_v2_chart_enabled",
   "social_network_enabled",
+  "miner_monitor_enabled",
   "market_data_fmp_search",
   "market_data_fmp_fundamentals",
   "market_data_fmp_intelligence",

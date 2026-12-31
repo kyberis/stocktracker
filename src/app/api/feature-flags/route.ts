@@ -18,6 +18,7 @@ const ANONYMOUS_FLAGS = [
   "tool_watchlist_enabled",
   "pro_trial_enabled", "ai_report_enabled", "portfolio_v2_chart_enabled",
   "social_network_enabled",
+  "miner_monitor_enabled",
   "market_data_fmp_search",
   "market_data_fmp_fundamentals",
   "market_data_fmp_intelligence",

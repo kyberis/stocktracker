@@ -4,7 +4,7 @@
 > Do not edit by hand.
 
 
-343 routes.
+349 routes.
 
 | Route | Methods | Source |
 |-------|---------|--------|
@@ -260,6 +260,8 @@
 | `/api/mcp/user/[transport]` | GET, POST, DELETE, OPTIONS | [`src/app/api/mcp/user/[transport]/route.ts`](../../src/app/api/mcp/user/[transport]/route.ts) |
 | `/api/membership-grant/activate` | POST | [`src/app/api/membership-grant/activate/route.ts`](../../src/app/api/membership-grant/activate/route.ts) |
 | `/api/metrics` | GET | [`src/app/api/metrics/route.ts`](../../src/app/api/metrics/route.ts) |
+| `/api/miners` | GET, POST | [`src/app/api/miners/route.ts`](../../src/app/api/miners/route.ts) |
+| `/api/miners/[id]` | GET, DELETE | [`src/app/api/miners/[id]/route.ts`](../../src/app/api/miners/[id]/route.ts) |
 | `/api/moat-reports` | GET, POST | [`src/app/api/moat-reports/route.ts`](../../src/app/api/moat-reports/route.ts) |
 | `/api/moat-reports/[id]` | GET, PATCH, DELETE | [`src/app/api/moat-reports/[id]/route.ts`](../../src/app/api/moat-reports/[id]/route.ts) |
 | `/api/moat-reports/tags` | GET | [`src/app/api/moat-reports/tags/route.ts`](../../src/app/api/moat-reports/tags/route.ts) |
@@ -341,6 +343,10 @@
 | `/api/trial/activate` | POST | [`src/app/api/trial/activate/route.ts`](../../src/app/api/trial/activate/route.ts) |
 | `/api/user-settings` | GET, PUT | [`src/app/api/user-settings/route.ts`](../../src/app/api/user-settings/route.ts) |
 | `/api/v1/users/by-sub/[sub]` | GET | [`src/app/api/v1/users/by-sub/[sub]/route.ts`](../../src/app/api/v1/users/by-sub/[sub]/route.ts) |
+| `/api/v2/buckets` | GET, POST | [`src/app/api/v2/buckets/route.ts`](../../src/app/api/v2/buckets/route.ts) |
+| `/api/v2/orgs` | GET | [`src/app/api/v2/orgs/route.ts`](../../src/app/api/v2/orgs/route.ts) |
+| `/api/v2/query` | POST | [`src/app/api/v2/query/route.ts`](../../src/app/api/v2/query/route.ts) |
+| `/api/v2/write` | POST | [`src/app/api/v2/write/route.ts`](../../src/app/api/v2/write/route.ts) |
 | `/api/warren/chat` | POST | [`src/app/api/warren/chat/route.ts`](../../src/app/api/warren/chat/route.ts) |
 | `/api/warren/confirm` | POST | [`src/app/api/warren/confirm/route.ts`](../../src/app/api/warren/confirm/route.ts) |
 | `/api/watchlist` | GET, POST, DELETE | [`src/app/api/watchlist/route.ts`](../../src/app/api/watchlist/route.ts) |

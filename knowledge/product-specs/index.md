@@ -108,6 +108,7 @@ Organized by domain; domains match [`../../ARCHITECTURE.md`](../../ARCHITECTURE.
 - [add-crypto-modal](add-crypto-modal.md) — crypto add-holding modal.
 - [crypto-market](crypto-market.md) — crypto market prices page.
 - [crypto-page](crypto-page.md) — dedicated `/crypto` section.
+- [miner-monitor](miner-monitor.md) — `/miner` dashboard fed by a NerdAxe / NerdQAxe.
 
 ## AI Features
 

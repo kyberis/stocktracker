@@ -1,4 +1,5 @@
 import { ensureInitialized } from "@/lib/db/client";
+import { thinOldMinerSamples } from "@/lib/db/miners";
 
 /**
  * Snapshot compaction job — reduces intraday (5-min) rows to bound DB growth.
@@ -10,6 +11,8 @@ import { ensureInitialized } from "@/lib/db/client";
  *
  * Only targets intraday rows (date contains a space, e.g. "2026-03-22 14:35:00").
  * Daily backfill rows ("2026-03-22") are never touched.
+ *
+ * Also thins `miner_samples` older than 30 days (see `thinOldMinerSamples`).
  */
 export async function runSnapshotCompaction(): Promise<Record<string, unknown>> {
   const client = await ensureInitialized();
@@ -65,7 +68,10 @@ export async function runSnapshotCompaction(): Promise<Record<string, unknown>> 
     args: [bound7d, bound7d],
   });
 
+  const minerSamplesThinned = await thinOldMinerSamples(Math.floor(now.getTime() / 1000));
+
   return {
+    minerSamplesThinned,
     hourlyCompacted: hourlyDeleted.rowsAffected ?? 0,
     dailyCompacted: dailyDeleted.rowsAffected ?? 0,
     bounds: { hourly: bound48h, daily: bound7d },
