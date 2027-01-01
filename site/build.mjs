@@ -3,10 +3,12 @@
 //   npm run build   → site/dist/
 //   npm run check   → validate translations + donate addresses only
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 import { parseDonateAddresses, README_PATH, DONATE_JSON_PATH } from "./scripts/sync-donate.mjs";
+import { MCP_JSON_PATH } from "./scripts/sync-mcp.mjs";
 import { INDEXNOW_KEY } from "./scripts/indexnow.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -30,6 +32,9 @@ const REPOS = [
 ];
 
 // ---------- data + validation ----------
+
+// The hash changes with the file, so returning visitors never mix a new page with an old cached asset.
+const asset = (name) => `/assets/${name}?v=${createHash("sha256").update(readFileSync(join(DIST, "assets", name))).digest("hex").slice(0, 10)}`;
 
 const messages = Object.fromEntries(
   LOCALES.map((l) => [l, JSON.parse(readFileSync(join(ROOT, "locales", `${l}.json`), "utf8"))]),
@@ -57,7 +62,16 @@ function validateDonate() {
     .map((c) => `donate.json ${c.id} address differs from README — run npm run sync:donate`);
 }
 
-const problems = [...validateTranslations(), ...validateDonate()];
+// Hosted MCP server snapshot (npm run sync:mcp). Every tool needs its own copy in the locales.
+const mcp = JSON.parse(readFileSync(MCP_JSON_PATH, "utf8"));
+
+function validateMcp() {
+  return [...mcp.tools.map((x) => x.name), ...mcp.free_tools]
+    .filter((name) => !messages.en[`mcp.tool.${name}`])
+    .map((name) => `data/mcp.json lists "${name}" but locales have no "mcp.tool.${name}" key`);
+}
+
+const problems = [...validateTranslations(), ...validateDonate(), ...validateMcp()];
 if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
@@ -115,7 +129,7 @@ ${alternates}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="${asset("style.css")}">
 ${extraHead}
 </head>
 <body>
@@ -126,6 +140,7 @@ ${extraHead}
     <a href="${home}#features">${t("nav.features")}</a>
     <a href="${home}#ecosystem">${t("nav.ecosystem")}</a>
     <a href="${home}#devices">${t("nav.devices")}</a>
+    <a href="${pagePath(l, "mcp")}">${t("nav.mcp")}</a>
     <a href="${pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "guide")}">${t("nav.guide")}</a>
     <a href="${pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "develop")}">${t("nav.develop")}</a>
     <a href="${pagePath(l, "donate")}">${t("nav.donate")}</a>
@@ -138,7 +153,7 @@ ${body}
 </main>
 <footer class="footer wrap">
   <span>© 2026 ${t("footer.license")} · ${t("footer.made")}</span>
-  <span class="footer-links"><a href="${aboutPath(ABOUT_LOCALES.includes(l) ? l : "en")}">${t("nav.about")}</a><a href="${pressPath(ABOUT_LOCALES.includes(l) ? l : "en")}">${t("nav.press")}</a><a href="${MAIN_REPO}">GitHub</a><a href="${blogIndexPath(BLOG_UI[l] && blog.some((p) => p.lang === l) ? l : "en")}">Blog</a><a href="${pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "guide")}">${t("nav.guide")}</a><a href="${pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "develop")}">${t("nav.develop")}</a><a href="${pagePath(l, "donate")}">${t("nav.donate")}</a></span>
+  <span class="footer-links"><a href="${aboutPath(ABOUT_LOCALES.includes(l) ? l : "en")}">${t("nav.about")}</a><a href="${pressPath(ABOUT_LOCALES.includes(l) ? l : "en")}">${t("nav.press")}</a><a href="${MAIN_REPO}">GitHub</a><a href="${blogIndexPath(BLOG_UI[l] && blog.some((p) => p.lang === l) ? l : "en")}">Blog</a><a href="${pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "guide")}">${t("nav.guide")}</a><a href="${pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "develop")}">${t("nav.develop")}</a><a href="${pagePath(l, "mcp")}">MCP</a><a href="${pagePath(l, "donate")}">${t("nav.donate")}</a></span>
 </footer>
 </body>
 </html>
@@ -207,6 +222,26 @@ function landing(l) {
     <h2 class="center">${t("features.title")}</h2>
     <p class="sub center">${t("features.subtitle")}</p>
     <div class="grid3">${features}</div>
+  </div>
+</section>
+
+<section id="mcp" class="wrap section mcp-teaser">
+  <div>
+    <p class="kicker">${t("home.mcp.kicker")}</p>
+    <h2>${t("home.mcp.title")}</h2>
+    <p class="sub">${t("home.mcp.desc")}</p>
+    <ul class="checks">${bullets(["home.mcp.b1", "home.mcp.b2", "home.mcp.b3"])}</ul>
+    <div class="ctas">
+      <a class="btn btn-dark" href="${pagePath(l, "mcp")}">${t("home.mcp.cta")} →</a>
+    </div>
+  </div>
+  <div class="terminal" aria-label="MCP">
+    <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+<pre><span class="c"># ${t("mcp.endpointLabel")}</span>
+${esc(`${mcp.base}/mcp`)}
+
+<span class="c"># Claude Code</span>
+<span class="p">$</span> claude mcp add --transport http trefolio ${esc(`${mcp.base}/mcp`)}</pre>
   </div>
 </section>
 
@@ -337,8 +372,151 @@ function donatePage(l) {
   </div>
 </section>
 <script type="application/json" id="donate-config">${config}</script>
-<script src="/assets/qrcode.js" defer></script>
-<script src="/assets/donate.js" defer></script>`;
+<script src="${asset("qrcode.js")}" defer></script>
+<script src="${asset("donate.js")}" defer></script>`;
+}
+
+function mcpPage(l) {
+  const t = tr(l);
+  const url = `${mcp.base}/mcp`;
+  const minPrice = Math.min(...mcp.tools.map((x) => x.price_sats));
+  const sats = (n) => `${n.toLocaleString(l)} sats`;
+  // assets/mcp.js replaces every price below with the live one; this snapshot is what no-JS readers see.
+  const trialTag = (n) => (n > 0 ? `<span class="tag">${n === 1 ? t("mcp.tools.trial") : t("mcp.tools.trialN").replace("{n}", n)}</span>` : "");
+  const priceLabel = (x) => `${sats(x.price_sats)}${x.price_usdc ? ` · ${esc(x.price_usdc)} USDC` : ""}`;
+  const packs = [Math.max(mcp.credits.min_sats, minPrice), ...mcp.credits_bonus.map((b) => b.from_sats)]
+    .map((pay) => {
+      const pct = Math.max(0, ...mcp.credits_bonus.filter((b) => pay >= b.from_sats).map((b) => b.bonus_pct));
+      const get = pay + Math.floor((pay * pct) / 100);
+      return `<tr><td>${sats(pay)}</td><td>${sats(get)}${pct ? ` <span class="tag">+${pct}%</span>` : ""}</td><td>${Math.floor(get / minPrice).toLocaleString(l)}</td></tr>`;
+    })
+    .join("");
+  const packExample = sats(mcp.credits_bonus[0]?.from_sats ?? mcp.credits.min_sats);
+  const steps = (keys) => `<ol class="pay-steps">${keys.map((k) => `<li>${t(k).replace("{amount}", packExample)}</li>`).join("")}</ol>`;
+  const lightning = [1, 2, 3, 4, 5].map((n) => `<li><strong>${t(`mcp.steps.l${n}.t`)}</strong><p>${t(`mcp.steps.l${n}.d`)}</p></li>`).join("");
+  const js = {
+    // Text the script needs, in this page's language.
+    locale: l, free: messages[l]["mcp.tools.freeTag"], trial: messages[l]["mcp.tools.trial"], trialN: messages[l]["mcp.tools.trialN"],
+    live: messages[l]["mcp.price.live"], from: messages[l]["mcp.price.from"], creditsSub: messages[l]["mcp.credits.sub"],
+  };
+  const copyBtn = (text) => `<button type="button" class="btn btn-outline btn-sm copy" data-copy="${esc(text)}" data-done="${t("mcp.copied")}">${t("mcp.copy")}</button>`;
+  const code = (text) => `<div class="code-row"><pre><code>${esc(text)}</code></pre>${copyBtn(text)}</div>`;
+  const can = [1, 2, 3, 4].map((i) => `<li>${ICON.check}<span><strong>${t(`mcp.can.b${i}.t`)}</strong> ${t(`mcp.can.b${i}.d`)}</span></li>`).join("");
+  const paid = mcp.tools
+    .map((x) => `<li data-tool="${esc(x.name)}"><code class="tool-name">${esc(x.name)}</code><span class="tool-price">${priceLabel(x)}</span>${trialTag(x.free_trial_per_day)}<span class="repo-desc">${t(`mcp.tool.${x.name}`)}</span></li>`)
+    .join("");
+  const free = mcp.free_tools
+    .map((name) => `<li><code class="tool-name">${esc(name)}</code><span class="tool-price">${t("mcp.tools.freeTag")}</span><span class="repo-desc">${t(`mcp.tool.${name}`)}</span></li>`)
+    .join("");
+  const flow = [1, 2, 3, 4].map((i) => `<div><div class="step-num">${i}</div><p>${t(`mcp.flow.s${i}`)}</p></div>`).join("");
+  const clients = [
+    ["claude", ""],
+    ["claudeCode", code(`claude mcp add --transport http trefolio ${url}`)],
+    ["cursor", code(JSON.stringify({ mcpServers: { trefolio: { url } } }, null, 2))],
+    ["vscode", code(JSON.stringify({ servers: { trefolio: { type: "http", url } } }, null, 2))],
+    ["chatgpt", ""],
+  ]
+    .map(([k, extra], i) => `<details class="client"${i === 0 ? " open" : ""}><summary>${t(`mcp.connect.${k}.t`)}</summary><p>${t(`mcp.connect.${k}.d`)}</p>${extra}</details>`)
+    .join("");
+  const endpoints = mcp.servers
+    .filter((x) => x.id !== "all")
+    .map((x) => `<li><code>${esc(x.url)}</code> <span class="muted">${x.tools.map(esc).join(", ")}</span></li>`)
+    .join("");
+  const faq = [1, 2, 3, 4, 5, 6].map((i) => `<details class="faq"><summary>${t(`mcp.faq.q${i}`)}</summary><p>${t(`mcp.faq.a${i}`)}</p></details>`).join("");
+  const devLinks = [
+    ["llms.txt", "/llms.txt"],
+    ["mcp.json", "/.well-known/mcp.json"],
+    ["server.json", "/server.json"],
+    ["OpenAPI", "/openapi.json"],
+    ["pricing.json", "/pricing.json"],
+    ["Privacy", "/privacy"],
+  ]
+    .map(([label, path]) => `<a class="btn btn-outline btn-sm" href="${mcp.base}${path}">${label}</a>`)
+    .join("");
+  const develop = pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "develop");
+
+  return `
+<section class="hero wrap">
+  <div class="hero-copy">
+    <p class="kicker">${t("mcp.kicker")}</p>
+    <h1>${t("mcp.title")}</h1>
+    <p class="lead">${t("mcp.lead")}</p>
+    <p class="price-from" id="price-from">${t("mcp.price.from").replace("{price}", sats(minPrice))}</p>
+    <p class="legend">${t("mcp.endpointLabel")}</p>
+    ${code(url)}
+    <div class="ctas">
+      <a class="btn btn-primary" href="#connect">${t("mcp.ctaConnect")}</a>
+      <a class="btn btn-outline" href="#tools">${t("mcp.ctaPrices")}</a>
+      <a class="btn btn-outline" href="#pay" id="cta-pay">${t("mcp.ctaPay")}</a>
+    </div>
+    <p class="notice">${t("mcp.hosted")} <a href="${develop}">${t("nav.develop")} →</a></p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>${t("mcp.can.title")}</h2>
+    <ul class="checks checks-lg">${can}</ul>
+  </div>
+</section>
+
+<section id="tools" class="wrap section">
+  <h2>${t("mcp.tools.title")}</h2>
+  <p class="sub">${t("mcp.tools.sub")}</p>
+  <p class="small" id="price-status" role="status">${t("mcp.price.snapshot").replace("{date}", new Date(`${mcp.synced}T12:00:00Z`).toLocaleDateString(l, { dateStyle: "long", timeZone: "UTC" }))} <a href="${mcp.base}/pricing.json">pricing.json</a></p>
+  <h3>${t("mcp.tools.paid")}</h3>
+  <ul class="repos tools" id="paid-tools">${paid}</ul>
+  <div id="credits">
+  <h3>${t("mcp.credits.title")}</h3>
+  <p class="small" id="credits-sub">${t("mcp.credits.sub").replace("{min}", sats(mcp.credits.min_sats))}</p>
+  <div class="table-wrap"><table class="price-table"><thead><tr><th>${t("mcp.credits.pay")}</th><th>${t("mcp.credits.get")}</th><th>${t("mcp.credits.calls")}</th></tr></thead><tbody id="credit-packs">${packs}</tbody></table></div>
+  </div>
+  <h3>${t("mcp.tools.free")}</h3>
+  <ul class="repos tools">${free}</ul>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>${t("mcp.flow.title")}</h2>
+    <div class="grid4 steps">${flow}</div>
+  </div>
+</section>
+
+<section id="connect" class="wrap section">
+  <h2>${t("mcp.connect.title")}</h2>
+  <p class="sub">${t("mcp.connect.sub")}</p>
+  <div class="clients">${clients}
+    <details class="client"><summary>${t("mcp.connect.other.t")}</summary><p>${t("mcp.connect.other.d")}</p><ul class="endpoints">${endpoints}</ul></details>
+  </div>
+</section>
+
+<section id="pay" class="band">
+  <div class="wrap">
+    <h2>${t("mcp.steps.title")}</h2>
+    <p class="sub">${t("mcp.steps.sub")}</p>
+    <ol class="pay-steps pay-main">${lightning}</ol>
+    <p class="notice">${t("mcp.steps.note")} ${t("mcp.pay.refund")}</p>
+    <div class="pay-other">
+      <div class="card"><h3>${t("mcp.steps.credits.t")}</h3>${steps(["mcp.steps.c1", "mcp.steps.c2", "mcp.steps.c3", "mcp.steps.c4"])}</div>
+      <div class="card" id="pay-usdc"><h3>${t("mcp.steps.usdc.t")}</h3>${steps(["mcp.steps.u1", "mcp.steps.u2", "mcp.steps.u3"])}</div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section">
+  <h2>${t("mcp.faq.title")}</h2>
+  <div class="faqs">${faq}</div>
+</section>
+
+<section class="dark">
+  <div class="wrap">
+    <h2>${t("mcp.dev.title")}</h2>
+    <p class="sub">${t("mcp.dev.sub")}</p>
+    <div class="ctas dev-links">${devLinks}</div>
+  </div>
+</section>
+<script type="application/json" id="mcp-i18n">${JSON.stringify(js).replace(/</g, "\\u003c")}</script>
+<script src="${asset("mcp.js")}" defer></script>`;
 }
 
 function slugify(text) {
@@ -540,7 +718,21 @@ for (const l of LOCALES) {
     join(base(l), "donate", "index.html"),
     layout({ l, page: "donate", title: t("donate.meta.title"), description: t("donate.meta.description"), body: donatePage(l) }),
   );
-  urls.push(pagePath(l, ""), pagePath(l, "donate"));
+  const mcpLd = {
+    "@context": "https://schema.org",
+    "@type": "WebAPI",
+    name: "trefolio MCP server",
+    description: messages[l]["mcp.meta.description"],
+    url: `${SITE_URL}${pagePath(l, "mcp")}`,
+    inLanguage: l,
+    documentation: `${mcp.base}/llms.txt`,
+    provider: { "@type": "Organization", name: "trefolio", url: SITE_URL },
+  };
+  write(
+    join(base(l), "mcp", "index.html"),
+    layout({ l, page: "mcp", title: t("mcp.meta.title"), description: t("mcp.meta.description"), body: mcpPage(l), extraHead: `<script type="application/ld+json">${JSON.stringify(mcpLd).replace(/</g, "\\u003c")}</script>` }),
+  );
+  urls.push(pagePath(l, ""), pagePath(l, "donate"), pagePath(l, "mcp"));
 }
 for (const l of GUIDE_LOCALES) {
   const t = tr(l);

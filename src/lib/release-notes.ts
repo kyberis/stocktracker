@@ -17,6 +17,23 @@ export interface ReleaseEntry {
 
 export const releaseNotes: ReleaseEntry[] = [
   {
+    version: "2.5.294",
+    date: "2026-12-21",
+    title: "The hosted MCP server has its own page",
+    titleTranslations: {
+      es: "El servidor MCP alojado tiene su propia página",
+    },
+    changes: [
+      {
+        type: "feature",
+        text: "trefolio.com/mcp explains how to connect Claude, ChatGPT or Cursor to the hosted tax engines, shows the current prices read from the server, and walks through paying with Lightning, prepaid credits or USDC.",
+        translations: {
+          es: "trefolio.com/mcp explica cómo conectar Claude, ChatGPT o Cursor a los motores fiscales alojados, muestra los precios actuales leídos del servidor y detalla paso a paso cómo pagar con Lightning, créditos prepago o USDC.",
+        },
+      },
+    ],
+  },
+  {
     version: "2.5.293",
     date: "2026-12-13",
     title: "Use your own AI models",

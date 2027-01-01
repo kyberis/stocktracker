@@ -2,7 +2,7 @@
 //   node scripts/indexnow.mjs <old dist> <new dist>   → pages added, changed or removed
 //   node scripts/indexnow.mjs --all <dist>            → every page in the sitemap
 // Add --dry-run to print the pages without sending them.
-// Run by .github/workflows/indexnow.yml after each production deployment.
+// Run by .github/workflows/site-deploy.yml after each deployment.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";

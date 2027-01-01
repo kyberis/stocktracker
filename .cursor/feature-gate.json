@@ -1,4 +1,4 @@
 {
   "landingPageReviewed": true,
-  "notes": "2.5.291: event calendar card and schema now describe holdings earnings only; IPO and macro calendars stay off on the free FMP plan"
+  "notes": "2.5.294: the hosted MCP page lives on the static site (site/); the in-app landing promotes the app's own MCP server at /landing/mcp and needs no change"
 }
