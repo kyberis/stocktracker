@@ -77,7 +77,7 @@ export function homePage({ l, t, esc, icon, mcp, example, openSource, mcpPath, d
   <h2>${t("ai.p.title")}</h2>
   <div class="grid3 plans">
     <div class="card"><h3>${t("ai.p.free.t")}</h3><p class="plan-price">${t("ai.p.free.p")}</p><p>${t("ai.p.free.d")}</p></div>
-    <div class="card"><h3>${t("ai.p.call.t")}</h3><p class="plan-price">${t("ai.p.call.p").replace("{price}", esc(price))}</p><p>${t("ai.p.call.d").replace("{date}", date(mcp.synced))} <a href="${mcpPath}#pay">${t("ai.p.call.link")}</a></p></div>
+    <div class="card"><h3>${t("ai.p.call.t")}</h3><p class="plan-price" id="call-price" data-text="${t("ai.p.call.p")}" data-free="${t("ai.p.free.p")}">${t("ai.p.call.p").replace("{price}", esc(price))}</p><p><span id="call-note" data-text="${t("ai.p.call.d")}">${t("ai.p.call.d").replace("{date}", date(mcp.synced))}</span> <a href="${mcpPath}#pay">${t("ai.p.call.link")}</a></p></div>
     <div class="card"><h3>${t("ai.p.year.t")} <span class="tag">${t("ai.p.soon")}</span></h3><p class="plan-price">${t("ai.p.year.p")}</p><p>${t("ai.p.year.d")}</p></div>
   </div>
 </section>
@@ -105,5 +105,6 @@ export function homePage({ l, t, esc, icon, mcp, example, openSource, mcpPath, d
     <div class="ctas"><a class="btn btn-primary" href="${openSource}">${icon.github}${t("ai.os.cta")}</a></div>
   </div>
 </section>
-<script src="${asset("copy.js")}" defer></script>`;
+<script src="${asset("copy.js")}" defer></script>
+<script src="${asset("home.js")}" defer></script>`;
 }

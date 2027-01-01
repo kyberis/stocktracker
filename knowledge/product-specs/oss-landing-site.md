@@ -43,7 +43,7 @@ is missing or extra in a locale.
 
 ## 5. API surface
 
-None of its own. `/mcp/` reads `https://mcp.trefolio.com/pricing.json` from the
+None of its own. `/mcp/` and the home page read `https://mcp.trefolio.com/pricing.json` from the
 browser on every visit: prices, enabled tools, free calls, credit bonuses and
 payment methods are set in that server's backend, so they change here without a
 new build. The donate app calls public price APIs from the browser:
