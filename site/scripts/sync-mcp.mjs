@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 export const MCP_JSON_PATH = join(ROOT, "data", "mcp.json");
+// The worked example on the home page: real output of the free get_example tool.
+export const EXAMPLE_JSON_PATH = join(ROOT, "data", "example.json");
 const BASE = "https://mcp.trefolio.com";
 
 // The server states the limits inside a sentence: "buy_credits (300-1000000 sats), then …".
@@ -22,6 +24,22 @@ async function getJson(path) {
   const res = await fetch(`${BASE}${path}`, { headers: { accept: "application/json" } });
   if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
   return res.json();
+}
+
+async function getExample(tool) {
+  const res = await fetch(`${BASE}/mcp`, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_example", arguments: { tool } } }),
+  });
+  if (!res.ok) throw new Error(`get_example: HTTP ${res.status}`);
+  const { input, output } = (await res.json()).result.structuredContent;
+  const [sale] = output.disposals;
+  if (input.trades.length !== 2 || output.disposals.length !== 1) throw new Error("the example is no longer one buy and one sale: update pages/home.mjs");
+  return {
+    tool, trades: input.trades, cost_eur: sale.cost_eur, proceeds_eur: sale.proceeds_eur, gain_eur: sale.gain_eur,
+    tax_estimate_eur: output.tax_estimate_eur, rules_version: output.rules_version, source: output.sources.find((x) => x.url.includes("boe.es")),
+  };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -42,5 +60,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     credits_bonus: pricing.credits_bonus ?? [],
   };
   writeFileSync(MCP_JSON_PATH, `${JSON.stringify(data, null, 2)}\n`);
+  const example = { synced: data.synced, ...(await getExample("es_savings_gains")) };
+  writeFileSync(EXAMPLE_JSON_PATH, `${JSON.stringify(example, null, 2)}\n`);
   console.log(`data/mcp.json: ${data.tools.length} paid tools, ${data.free_tools.length} free tools, ${data.servers.length} endpoints`);
 }

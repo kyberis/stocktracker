@@ -8,7 +8,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 import { parseDonateAddresses, README_PATH, DONATE_JSON_PATH } from "./scripts/sync-donate.mjs";
-import { MCP_JSON_PATH } from "./scripts/sync-mcp.mjs";
+import { homePage } from "./pages/home.mjs";
+import { MCP_JSON_PATH, EXAMPLE_JSON_PATH } from "./scripts/sync-mcp.mjs";
 import { INDEXNOW_KEY } from "./scripts/indexnow.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -64,6 +65,7 @@ function validateDonate() {
 
 // Hosted MCP server snapshot (npm run sync:mcp). Every tool needs its own copy in the locales.
 const mcp = JSON.parse(readFileSync(MCP_JSON_PATH, "utf8"));
+const example = JSON.parse(readFileSync(EXAMPLE_JSON_PATH, "utf8"));
 
 function validateMcp() {
   return [...mcp.tools.map((x) => x.name), ...mcp.free_tools]
@@ -85,7 +87,7 @@ if (process.argv.includes("--check")) {
 
 const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const tr = (l) => (key) => esc(messages[l][key]);
+const tr = (l) => Object.assign((key) => esc(messages[l][key]), { raw: (key) => messages[l][key] });
 const base = (l) => (l === "en" ? "" : `/${l}`);
 const pagePath = (l, page) => `${base(l)}/${page ? `${page}/` : ""}`;
 
@@ -135,16 +137,13 @@ ${extraHead}
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav wrap">
-  <a class="brand" href="${home}">${LOGO}<span>trefolio</span><span class="pill">${t("hero.badge")}</span></a>
+  <a class="brand" href="${home}">${LOGO}<span>trefolio</span></a>
   <nav class="nav-links" aria-label="Main">
-    <a href="${home}#features">${t("nav.features")}</a>
-    <a href="${home}#ecosystem">${t("nav.ecosystem")}</a>
-    <a href="${home}#devices">${t("nav.devices")}</a>
+    <a href="${home}#countries">${t("nav.taxes")}</a>
+    <a href="${home}#connect">${t("nav.connect")}</a>
+    <a href="${home}#pricing">${t("nav.pricing")}</a>
     <a href="${pagePath(l, "mcp")}">${t("nav.mcp")}</a>
-    <a href="${pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "guide")}">${t("nav.guide")}</a>
-    <a href="${pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "develop")}">${t("nav.develop")}</a>
-    <a href="${pagePath(l, "donate")}">${t("nav.donate")}</a>
-    <a class="btn btn-outline btn-sm" href="${MAIN_REPO}">${ICON.github}${t("nav.github")}</a>
+    <a href="${pagePath(l, "open-source")}">${t("nav.openSource")}</a>
   </nav>
   <div class="langs" role="group" aria-label="${t("nav.language")}">${langLinks}</div>
 </header>
@@ -152,7 +151,7 @@ ${extraHead}
 ${body}
 </main>
 <footer class="footer wrap">
-  <span>© 2026 ${t("footer.license")} · ${t("footer.made")}</span>
+  <span>© 2027 ${t("footer.license")} · ${t("footer.made")}</span>
   <span class="footer-links"><a href="${aboutPath(ABOUT_LOCALES.includes(l) ? l : "en")}">${t("nav.about")}</a><a href="${pressPath(ABOUT_LOCALES.includes(l) ? l : "en")}">${t("nav.press")}</a><a href="${MAIN_REPO}">GitHub</a><a href="${blogIndexPath(BLOG_UI[l] && blog.some((p) => p.lang === l) ? l : "en")}">Blog</a><a href="${pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "guide")}">${t("nav.guide")}</a><a href="${pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "develop")}">${t("nav.develop")}</a><a href="${pagePath(l, "mcp")}">MCP</a><a href="${pagePath(l, "donate")}">${t("nav.donate")}</a></span>
 </footer>
 </body>
@@ -162,7 +161,25 @@ ${body}
 
 // ---------- pages ----------
 
-function landing(l) {
+const clientSetup = (l) => {
+  const url = `${mcp.base}/mcp`;
+  return {
+    claudeCode: codeRow(l, `claude mcp add --transport http trefolio ${url}`),
+    cursor: codeRow(l, JSON.stringify({ mcpServers: { trefolio: { url } } }, null, 2)),
+    vscode: codeRow(l, JSON.stringify({ servers: { trefolio: { type: "http", url } } }, null, 2)),
+  };
+};
+const codeRow = (l, text) => `<div class="code-row"><pre><code>${esc(text)}</code></pre><button type="button" class="btn btn-outline btn-sm copy" data-copy="${esc(text)}" data-done="${tr(l)("mcp.copied")}">${tr(l)("mcp.copy")}</button></div>`;
+const clientBlock = (l, k, open) => `<details class="client"${open ? " open" : ""}><summary>${tr(l)(`mcp.connect.${k}.t`)}</summary><p>${tr(l)(`mcp.connect.${k}.d`)}</p>${clientSetup(l)[k] ?? ""}</details>`;
+
+const home = (l) => homePage({
+  l, t: tr(l), esc, icon: ICON, mcp, example, asset,
+  openSource: pagePath(l, "open-source"), mcpPath: pagePath(l, "mcp"), donatePath: pagePath(l, "donate"),
+  clientBlock: (k, open) => clientBlock(l, k, open), codeBlock: (text) => codeRow(l, text),
+});
+
+// The self-hosted portfolio app: the home page until January 2027.
+function openSourcePage(l) {
   const t = tr(l);
   const guide = pagePath(GUIDE_LOCALES.includes(l) ? l : "en", "guide");
   const features = [1, 2, 3, 4, 5, 6]
@@ -399,8 +416,7 @@ function mcpPage(l) {
     locale: l, free: messages[l]["mcp.tools.freeTag"], trial: messages[l]["mcp.tools.trial"], trialN: messages[l]["mcp.tools.trialN"],
     live: messages[l]["mcp.price.live"], from: messages[l]["mcp.price.from"], creditsSub: messages[l]["mcp.credits.sub"],
   };
-  const copyBtn = (text) => `<button type="button" class="btn btn-outline btn-sm copy" data-copy="${esc(text)}" data-done="${t("mcp.copied")}">${t("mcp.copy")}</button>`;
-  const code = (text) => `<div class="code-row"><pre><code>${esc(text)}</code></pre>${copyBtn(text)}</div>`;
+  const code = (text) => codeRow(l, text);
   const can = [1, 2, 3, 4].map((i) => `<li>${ICON.check}<span><strong>${t(`mcp.can.b${i}.t`)}</strong> ${t(`mcp.can.b${i}.d`)}</span></li>`).join("");
   const paid = mcp.tools
     .map((x) => `<li data-tool="${esc(x.name)}"><code class="tool-name">${esc(x.name)}</code><span class="tool-price">${priceLabel(x)}</span>${trialTag(x.free_trial_per_day)}<span class="repo-desc">${t(`mcp.tool.${x.name}`)}</span></li>`)
@@ -409,15 +425,7 @@ function mcpPage(l) {
     .map((name) => `<li><code class="tool-name">${esc(name)}</code><span class="tool-price">${t("mcp.tools.freeTag")}</span><span class="repo-desc">${t(`mcp.tool.${name}`)}</span></li>`)
     .join("");
   const flow = [1, 2, 3, 4].map((i) => `<div><div class="step-num">${i}</div><p>${t(`mcp.flow.s${i}`)}</p></div>`).join("");
-  const clients = [
-    ["claude", ""],
-    ["claudeCode", code(`claude mcp add --transport http trefolio ${url}`)],
-    ["cursor", code(JSON.stringify({ mcpServers: { trefolio: { url } } }, null, 2))],
-    ["vscode", code(JSON.stringify({ servers: { trefolio: { type: "http", url } } }, null, 2))],
-    ["chatgpt", ""],
-  ]
-    .map(([k, extra], i) => `<details class="client"${i === 0 ? " open" : ""}><summary>${t(`mcp.connect.${k}.t`)}</summary><p>${t(`mcp.connect.${k}.d`)}</p>${extra}</details>`)
-    .join("");
+  const clients = ["claude", "claudeCode", "cursor", "vscode", "chatgpt"].map((k, i) => clientBlock(l, k, i === 0)).join("");
   const endpoints = mcp.servers
     .filter((x) => x.id !== "all")
     .map((x) => `<li><code>${esc(x.url)}</code> <span class="muted">${x.tools.map(esc).join(", ")}</span></li>`)
@@ -516,6 +524,7 @@ function mcpPage(l) {
   </div>
 </section>
 <script type="application/json" id="mcp-i18n">${JSON.stringify(js).replace(/</g, "\\u003c")}</script>
+<script src="${asset("copy.js")}" defer></script>
 <script src="${asset("mcp.js")}" defer></script>`;
 }
 
@@ -696,23 +705,36 @@ cpSync(join(ROOT, "node_modules", "qrcode-generator", "dist", "qrcode.js"), join
 const urls = [];
 for (const l of LOCALES) {
   const t = tr(l);
+  const ldTag = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
   const homeLd = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "trefolio",
+    applicationCategory: "FinanceApplication",
+    operatingSystem: "Any",
+    description: messages[l]["meta.description"],
+    url: `${SITE_URL}${pagePath(l, "")}`,
+    inLanguage: l,
+    areaServed: ["ES", "PT", "NL", "DE"],
+  };
+  const appLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: "trefolio",
     applicationCategory: "FinanceApplication",
     operatingSystem: "Web, iOS, Android",
-    description: messages[l]["meta.description"],
-    url: `${SITE_URL}${pagePath(l, "")}`,
+    description: messages[l]["os.meta.description"],
+    url: `${SITE_URL}${pagePath(l, "open-source")}`,
     inLanguage: l,
     license: "https://opensource.org/licenses/MIT",
     isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
     codeRepository: MAIN_REPO,
   };
+  write(join(base(l), "index.html"), layout({ l, page: "", title: t("meta.title"), description: t("meta.description"), body: home(l), extraHead: ldTag(homeLd) }));
   write(
-    join(base(l), "index.html"),
-    layout({ l, page: "", title: t("meta.title"), description: t("meta.description"), body: landing(l), extraHead: `<script type="application/ld+json">${JSON.stringify(homeLd).replace(/</g, "\\u003c")}</script>` }),
+    join(base(l), "open-source", "index.html"),
+    layout({ l, page: "open-source", title: t("os.meta.title"), description: t("os.meta.description"), body: openSourcePage(l), extraHead: ldTag(appLd) }),
   );
   write(
     join(base(l), "donate", "index.html"),
@@ -732,7 +754,7 @@ for (const l of LOCALES) {
     join(base(l), "mcp", "index.html"),
     layout({ l, page: "mcp", title: t("mcp.meta.title"), description: t("mcp.meta.description"), body: mcpPage(l), extraHead: `<script type="application/ld+json">${JSON.stringify(mcpLd).replace(/</g, "\\u003c")}</script>` }),
   );
-  urls.push(pagePath(l, ""), pagePath(l, "donate"), pagePath(l, "mcp"));
+  urls.push(pagePath(l, ""), pagePath(l, "open-source"), pagePath(l, "donate"), pagePath(l, "mcp"));
 }
 for (const l of GUIDE_LOCALES) {
   const t = tr(l);
@@ -841,16 +863,22 @@ write(
 
 > ${messages.en["meta.description"]}
 
-trefolio is open source and self-hosted: it has no hosted app. Its own MCP server runs on each user's installation.
+Two separate products share the name:
+1. Hosted tax tools for AI assistants (this site's home page): pay per call, no account, trades are never stored.
+2. An open-source portfolio app that each user hosts. It has no hosted version.
 
-## Docs
+## Hosted tax tools
+- [Agent instructions, tools and prices](https://mcp.trefolio.com/llms.txt): MCP and REST for Portugal, Spain, the Netherlands and Germany
+- [How to connect and pay](${SITE_URL}/mcp/)
+
+## Open-source portfolio app
+- [Overview](${SITE_URL}/open-source/)
 - [Setup guide](${SITE_URL}/guide/): install, market data, imports, AI features
 - [Portfolio MCP server](${SITE_URL}/guide/#mcp): connect an assistant to your own installation
 - [Developer guide](${SITE_URL}/develop/)
 - [Source code](${MAIN_REPO})
 
-## Separate hosted service
-- [Finance tools for agents](https://mcp.trefolio.com/llms.txt): pay-per-call tax tools over MCP. It does not read trefolio portfolios.
+## News
 - [Launch announcement](${SITE_URL}/press)
 `,
 );

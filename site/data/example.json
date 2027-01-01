@@ -1,0 +1,33 @@
+{
+  "synced": "2027-01-01",
+  "tool": "es_savings_gains",
+  "trades": [
+    {
+      "date": "2024-02-12",
+      "side": "buy",
+      "asset": "IWDA",
+      "quantity": 50,
+      "price": 85,
+      "currency": "EUR",
+      "kind": "security"
+    },
+    {
+      "date": "2025-05-06",
+      "side": "sell",
+      "asset": "IWDA",
+      "quantity": 50,
+      "price": 99,
+      "currency": "EUR",
+      "kind": "security"
+    }
+  ],
+  "cost_eur": 4250,
+  "proceeds_eur": 4950,
+  "gain_eur": 700,
+  "tax_estimate_eur": 133,
+  "rules_version": "ES-2026.1",
+  "source": {
+    "name": "Ley 35/2006 del IRPF (arts. 33, 35, 37, 49, 66, 76), BOE consolidated text",
+    "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764"
+  }
+}
