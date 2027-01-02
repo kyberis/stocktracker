@@ -64,9 +64,9 @@ fail, fixed amounts show an error and "Any amount" still works.
 - SEO: every page has canonical + hreflang (+ `x-default`); the home carries `WebApplication` JSON-LD and `/open-source/` `SoftwareApplication`
   JSON-LD; `/mcp/` pages carry `WebAPI` JSON-LD; `sitemap.xml` lists landings, donate, MCP, guide, developer guide and every blog URL.
 
-- Home page claims: list an assistant only after connecting it for real (Muse is untested), show the
-  €19 tax year without a buy button until it can be bought, and do not advertise dividends until an
-  accountant has reviewed them.
+- Home page claims: list an assistant only after connecting it for real (Muse is untested), show only
+  payment methods that work today (sats and USDC; the €19 tax year is on hold), and do not advertise
+  dividends until an accountant has reviewed them.
 
 ## 7. Deployment
 
