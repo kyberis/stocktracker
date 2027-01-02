@@ -18,7 +18,7 @@
     },
     {
       "source": "/leaf/:rest*",
-      "destination": "/#devices",
+      "destination": "/open-source/#devices",
       "permanent": true
     },
     {

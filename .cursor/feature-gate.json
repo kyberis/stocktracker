@@ -1,4 +1,4 @@
 {
   "landingPageReviewed": true,
-  "notes": "2.5.294: the hosted MCP page lives on the static site (site/); the in-app landing promotes the app's own MCP server at /landing/mcp and needs no change"
+  "notes": "2.5.295: the static site's home page (site/) now presents the hosted tax tools and the self-hosted app moves to /open-source/; the in-app landing needs no change"
 }

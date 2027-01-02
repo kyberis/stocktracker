@@ -17,6 +17,23 @@ export interface ReleaseEntry {
 
 export const releaseNotes: ReleaseEntry[] = [
   {
+    version: "2.5.295",
+    date: "2027-01-01",
+    title: "trefolio.com opens with the tax tools for AI assistants",
+    titleTranslations: {
+      es: "trefolio.com se abre con las herramientas fiscales para asistentes de IA",
+    },
+    changes: [
+      {
+        type: "feature",
+        text: "The home page explains how to ask Claude, ChatGPT or Cursor what tax you owe on your investments, and what is covered in each country. The self-hosted app now has its own page at trefolio.com/open-source.",
+        translations: {
+          es: "La portada explica cómo preguntar a Claude, ChatGPT o Cursor cuántos impuestos pagas por tus inversiones y qué cubre en cada país. La app autoalojada tiene ahora su propia página en trefolio.com/open-source.",
+        },
+      },
+    ],
+  },
+  {
     version: "2.5.294",
     date: "2026-12-21",
     title: "The hosted MCP server has its own page",

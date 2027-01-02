@@ -1,5 +1,5 @@
 {
-  "synced": "2026-12-21",
+  "synced": "2027-01-01",
   "base": "https://mcp.trefolio.com",
   "servers": [
     {
@@ -11,7 +11,8 @@
         "es_savings_gains",
         "nl_box3",
         "de_capital_gains",
-        "what_if_sell"
+        "what_if_sell",
+        "crypto_tax_report"
       ]
     },
     {
@@ -49,50 +50,64 @@
       "tools": [
         "what_if_sell"
       ]
+    },
+    {
+      "id": "tax-report",
+      "url": "https://mcp.trefolio.com/mcp/tax-report",
+      "tools": [
+        "crypto_tax_report"
+      ]
     }
   ],
   "tools": [
     {
       "name": "pt_capital_gains",
       "price_sats": 200,
-      "price_usdc": "0.02",
-      "free_trial_per_day": 1,
+      "price_usdc": "0.098",
+      "free_trial_per_day": 0,
       "mcp_endpoint": "https://mcp.trefolio.com/mcp/tax-pt"
     },
     {
       "name": "pt_crypto_gains",
       "price_sats": 200,
-      "price_usdc": "0.02",
-      "free_trial_per_day": 1,
+      "price_usdc": "0.098",
+      "free_trial_per_day": 0,
       "mcp_endpoint": "https://mcp.trefolio.com/mcp/tax-pt"
     },
     {
       "name": "es_savings_gains",
       "price_sats": 200,
-      "price_usdc": "0.02",
+      "price_usdc": "0.098",
       "free_trial_per_day": 1,
       "mcp_endpoint": "https://mcp.trefolio.com/mcp/tax-es"
     },
     {
       "name": "nl_box3",
       "price_sats": 200,
-      "price_usdc": "0.02",
+      "price_usdc": "0.098",
       "free_trial_per_day": 0,
       "mcp_endpoint": "https://mcp.trefolio.com/mcp/tax-nl"
     },
     {
       "name": "de_capital_gains",
       "price_sats": 200,
-      "price_usdc": "0.02",
+      "price_usdc": "0.098",
       "free_trial_per_day": 1,
       "mcp_endpoint": "https://mcp.trefolio.com/mcp/tax-de"
     },
     {
       "name": "what_if_sell",
       "price_sats": 200,
-      "price_usdc": "0.02",
+      "price_usdc": "0.098",
       "free_trial_per_day": 0,
       "mcp_endpoint": "https://mcp.trefolio.com/mcp/what-if"
+    },
+    {
+      "name": "crypto_tax_report",
+      "price_sats": 10000,
+      "price_usdc": "4.895",
+      "free_trial_per_day": 0,
+      "mcp_endpoint": "https://mcp.trefolio.com/mcp/tax-report"
     }
   ],
   "free_tools": [
